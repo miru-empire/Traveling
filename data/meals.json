@@ -1,0 +1,144 @@
+{
+  "days": [
+    {
+      "day": 1,
+      "label": "函館",
+      "meals": [
+        { "slot": "晚餐", "options": [
+          { "name": "函館海鮮料理 海光房", "dish": "19:30 已預約", "area": "函館站", "pick": true, "photo": "assets/places/daimon-yokocho.jpg" }
+        ] }
+      ]
+    },
+    {
+      "day": 2,
+      "label": "函館",
+      "meals": [
+        { "slot": "早餐", "options": [
+          { "when": "有去朝市", "name": "海膽專門店 世壹屋", "area": "函館朝市店", "photo": "assets/places/hakodate-morning-market.jpg" },
+          { "when": "沒去朝市", "name": "幸運小丑漢堡", "area": "十字街銀座店", "pick": true }
+        ] },
+        { "slot": "午餐", "options": [
+          { "name": "麵廚房味彩", "dish": "鹽味拉麵", "area": "五稜郭公園", "pick": true, "photo": "assets/places/goryokaku.jpg" },
+          { "name": "成吉思汗大黑屋", "area": "五稜郭公園", "photo": "assets/places/goryokaku.jpg" }
+        ] },
+        { "slot": "下午茶", "options": [
+          { "name": "Pastry Snaffle's", "dish": "起司歐姆蕾", "area": "金森倉庫", "photo": "assets/places/kanemori.jpg" },
+          { "name": "Petite Merveille", "dish": "元祖起司蛋糕、極上牛乳布丁、くりりん南瓜霜淇淋", "area": "金森倉庫", "photo": "assets/places/kanemori.jpg" },
+          { "name": "Angelique Voyage", "dish": "必吃草莓千層可麗餅", "area": "元町公園", "photo": "assets/places/motomachi-park.jpg" }
+        ] },
+        { "slot": "晚餐", "options": [
+          { "name": "壽喜燒 阿佐利本店", "dish": "黑毛和牛壽喜燒 · 19:30 已預約", "area": "函館山", "pick": true, "photo": "assets/places/mt-hakodate.jpg" },
+          { "name": "滋養軒", "dish": "鹽味拉麵", "area": "函館站" }
+        ] }
+      ]
+    },
+    {
+      "day": 3,
+      "label": "函館 → 洞爺湖",
+      "meals": [
+        { "slot": "早餐", "options": [
+          { "name": "超商解決" }
+        ] },
+        { "slot": "午餐", "options": [
+          { "name": "仙堂庵", "dish": "和食餐廳", "area": "洞爺湖溫泉區", "photo": "assets/places/lake-toya.jpg" },
+          { "name": "望羊蹄", "dish": "日式洋食館", "area": "洞爺湖溫泉區", "pick": true, "photo": "assets/places/lake-toya.jpg" },
+          { "name": "Soup Curry mog mog", "dish": "湯咖哩", "area": "洞爺湖溫泉區", "photo": "assets/places/lake-toya.jpg" },
+          { "name": "松前屋", "dish": "海鮮小食堂", "area": "洞爺湖溫泉區", "photo": "assets/places/lake-toya.jpg" }
+        ] },
+        { "slot": "下午茶", "options": [
+          { "name": "Lake-Hill Farm", "dish": "意式冰淇淋", "area": "SAIRO展望台", "photo": "assets/places/sairo.jpg" },
+          { "name": "Wakasaimo本舖", "dish": "炸溫泉饅頭", "area": "洞爺湖溫泉區", "photo": "assets/places/lake-toya.jpg" }
+        ] },
+        { "slot": "晚餐", "options": [
+          { "name": "祥庵", "dish": "壽司", "area": "飯店內", "pick": true, "note": "需預約（網上預約 1/25 前）", "photo": "assets/places/windsor-toya.jpg" },
+          { "name": "割烹", "dish": "日料", "area": "飯店內", "photo": "assets/places/windsor-toya.jpg" }
+        ] }
+      ]
+    },
+    {
+      "day": 4,
+      "label": "洞爺湖滑雪飯店",
+      "meals": [
+        { "slot": "早午餐", "options": [
+          { "name": "飯店早餐", "area": "飯店內", "photo": "assets/places/windsor-toya.jpg" }
+        ] },
+        { "slot": "晚餐", "options": [
+          { "name": "Gilligan's Island", "dish": "法式餐廳", "area": "飯店內", "pick": true, "note": "需預約（網上預約 1/25 前）", "photo": "assets/places/windsor-toya.jpg" }
+        ] }
+      ]
+    },
+    {
+      "day": 5,
+      "label": "洞爺湖 → 札幌",
+      "meals": [
+        { "slot": "早午餐", "options": [
+          { "name": "肴雲丹", "dish": "頂級生海膽丼／海鮮丼", "area": "尼克斯海洋公園" },
+          { "name": "狐溫懇", "dish": "湯咖哩", "area": "溫泉市場", "photo": "assets/places/noboribetsu-market.jpg" },
+          { "name": "閻魔軒", "dish": "地獄閻魔炒麵", "area": "溫泉市場", "pick": true, "photo": "assets/places/noboribetsu-market.jpg" }
+        ] },
+        { "slot": "晚餐", "options": [
+          { "name": "湯咖哩 GARAKU", "dish": "北海道第一湯咖哩", "area": "札幌", "photo": "assets/places/garaku.jpg" }
+        ] }
+      ]
+    },
+    {
+      "day": 6,
+      "label": "札幌",
+      "meals": [
+        { "slot": "早午餐", "options": [
+          { "name": "喜香庵", "dish": "蕎麥麵", "area": "北海道神宮", "photo": "assets/places/hokkaido-shrine.jpg" }
+        ] },
+        { "slot": "下午茶", "options": [
+          { "name": "Parfaiteria Pal", "dish": "夜間聖代", "area": "狸小路商店街", "photo": "assets/places/tanukikoji.jpg" },
+          { "name": "KINOTOYA", "dish": "歐姆蕾芭菲", "area": "大通公園店", "photo": "assets/places/odori-park.jpg" }
+        ] },
+        { "slot": "晚餐", "options": [
+          { "name": "冰雪之門", "dish": "螃蟹料理", "area": "狸小路商店街", "pick": true, "note": "和蟹座二選一，待預約", "photo": "assets/places/tanukikoji.jpg" },
+          { "name": "蟹座札幌", "dish": "螃蟹和牛吃到飽", "area": "狸小路商店街", "pick": true, "photo": "assets/places/tanukikoji.jpg" }
+        ] }
+      ]
+    },
+    {
+      "day": 7,
+      "label": "旭川 · 美瑛",
+      "meals": []
+    },
+    {
+      "day": 8,
+      "label": "小樽",
+      "meals": [
+        { "slot": "早午餐", "options": [
+          { "name": "丼兵衛", "dish": "平價海鮮丼", "area": "小樽", "photo": "assets/places/otaru-canal.jpg" },
+          { "name": "Otaru Bine", "dish": "西式歐風餐廳", "area": "小樽", "photo": "assets/places/sakaimachi.jpg" }
+        ] },
+        { "slot": "下午茶", "options": [
+          { "name": "小樽倉庫 No.1", "dish": "啤酒", "area": "小樽", "photo": "assets/places/otaru-canal.jpg" },
+          { "name": "若鶏時代", "dish": "半雞套餐", "area": "小樽", "photo": "assets/places/sakaimachi.jpg" }
+        ] }
+      ]
+    },
+    {
+      "day": 9,
+      "label": "札幌 · 小樽",
+      "meals": [
+        { "slot": "午餐", "options": [
+          { "name": "小樽政壽司", "area": "小樽", "pick": true, "note": "需預約", "photo": "assets/places/otaru-canal.jpg" }
+        ] },
+        { "slot": "晚餐", "options": [
+          { "name": "天婦羅 蛯天", "area": "狸小路商店街", "photo": "assets/places/tanukikoji.jpg" },
+          { "name": "手作漢堡排工房 Toshi", "area": "狸小路商店街", "photo": "assets/places/tanukikoji.jpg" },
+          { "name": "Japanese Ramen Noodle Lab Q", "dish": "拉麵天花板", "area": "大通公園", "photo": "assets/places/odori-park.jpg" },
+          { "name": "とんかつ 檍", "dish": "炸豬排百名店", "area": "大通店", "photo": "assets/places/odori-park.jpg" },
+          { "name": "Semina セミーナ", "dish": "義大利菜百名店", "area": "大通店", "photo": "assets/places/odori-park.jpg" },
+          { "name": "迴轉壽司 Toriton" },
+          { "name": "根室花丸" }
+        ] }
+      ]
+    },
+    {
+      "day": 10,
+      "label": "機場",
+      "meals": []
+    }
+  ]
+}

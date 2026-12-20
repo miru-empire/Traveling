@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1" />
+<title>Mock H · Editorial</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="../vendor/leaflet/leaflet.css" />
+<style>
+  :root {
+    --cream: #f4efe7;
+    --sand: #ebe2d4;
+    --ink: #1f1d1a;
+    --mute: #8b857c;
+    --line: #e6dfd3;
+    --lav: #d8d4fb;
+    --lav2: #c4bdf7;
+    --teal: #a9e4dc;
+    --pink: #f2667b;
+    --serif: "Instrument Serif", "Noto Serif TC", Georgia, serif;
+    --sans: "Inter", "Noto Sans TC", system-ui, sans-serif;
+    --m-accent: var(--ink); --m-accent-ink: #fff; --m-soft: var(--sand); --m-card: #fff; --m-ink: var(--ink); --m-mute: var(--mute); --m-line: var(--line); --m-r: 22px; --m-head: var(--serif);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; background: #d9d2c6; font-family: var(--sans); color: var(--ink); }
+  button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+  .app { position: relative; max-width: 430px; height: 100dvh; margin: 0 auto; overflow: hidden; background: var(--cream); }
+  .stage { position: absolute; inset: 0; overflow-y: auto; scrollbar-width: none; }
+  .stage::-webkit-scrollbar { display: none; }
+  .pad { padding: 18px 20px 120px; }
+  .serif { font-family: var(--serif); font-weight: 400; }
+
+  /* home */
+  .hdr { display: flex; align-items: center; gap: 10px; }
+  .hdr small { display: block; font-size: 12px; color: var(--mute); }
+  .hdr h1 { margin: 2px 0 0; font-family: var(--serif); font-weight: 400; font-size: 30px; line-height: 1; }
+  .circ { width: 44px; height: 44px; border-radius: 50%; background: #fff; display: grid; place-items: center; position: relative; }
+  .circ svg { width: 19px; height: 19px; }
+  .circ i { position: absolute; top: 2px; right: 2px; width: 9px; height: 9px; border-radius: 50%; background: var(--pink); border: 2px solid #fff; }
+  .av { width: 44px; height: 44px; border-radius: 50%; background: center/cover; }
+  .ml { margin-left: auto; }
+  .intro { display: flex; align-items: center; height: 52px; border-radius: 99px; border: 1px solid #cfc7ba; margin: 20px 0 14px; padding: 0 6px 0 18px; font-size: 13.5px; color: var(--mute); gap: 8px; }
+  .intro b { color: var(--ink); font-weight: 500; }
+  .intro .go { margin-left: auto; width: 40px; height: 40px; border-radius: 50%; background: var(--ink); color: #fff; display: grid; place-items: center; }
+  .grid8 { background: var(--lav); border-radius: 26px; padding: 16px 10px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px 4px; }
+  .g { display: flex; flex-direction: column; align-items: center; gap: 6px; font-family: var(--serif); font-size: 14px; }
+  .g span { width: 50px; height: 50px; border-radius: 50%; background: var(--lav2); display: grid; place-items: center; font-size: 20px; position: relative; }
+  .g span i { position: absolute; top: -2px; right: -4px; font-style: normal; font-family: var(--sans); font-size: 10px; font-weight: 600; background: var(--pink); color: #fff; border-radius: 9px; padding: 1px 6px; }
+  .g.on span { background: var(--ink); color: #fff; }
+  .sech { display: flex; justify-content: space-between; align-items: baseline; margin: 26px 0 12px; }
+  .sech h2 { margin: 0; font-family: var(--serif); font-weight: 400; font-size: 26px; }
+  .sech span { font-size: 12.5px; color: var(--mute); }
+  .picks { display: flex; gap: 12px; overflow-x: auto; margin: 0 -20px; padding: 0 20px 4px; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  .picks::-webkit-scrollbar { display: none; }
+  .pk { flex: 0 0 64%; height: 300px; scroll-snap-align: start; border-radius: 26px; position: relative; overflow: hidden; background: center/cover; color: #fff; text-align: left; animation: rise .5s both; animation-delay: var(--d); }
+  .pk::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0) 40%, rgba(0,0,0,.7)); }
+  .pk > * { position: relative; z-index: 1; }
+  .pk .tag { position: absolute; top: 14px; left: 14px; background: #fff; color: var(--ink); font-size: 12.5px; padding: 6px 12px; border-radius: 99px; }
+  .pk .cap { position: absolute; left: 16px; right: 16px; bottom: 16px; }
+  .pk h3 { margin: 0 0 8px; font-family: var(--serif); font-weight: 400; font-size: 26px; line-height: 1.1; }
+  .pk small { font-size: 12px; opacity: .9; }
+  .pk small b { font-weight: 600; }
+
+  /* day: photo view */
+  .hero { position: relative; height: 400px; background: center/cover; }
+  .hero::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.25), rgba(0,0,0,0) 30%); }
+  .hbar { position: absolute; z-index: 2; top: 16px; left: 16px; right: 16px; display: flex; align-items: center; gap: 8px; }
+  .hbar .circ { background: rgba(255,255,255,.95); font-size: 18px; }
+  .seg { margin: 0 auto; display: flex; padding: 4px; border-radius: 99px; background: rgba(255,255,255,.75); backdrop-filter: blur(10px); }
+  .seg button { height: 34px; padding: 0 13px; border-radius: 99px; font-size: 12.5px; font-weight: 500; }
+  .seg button.on { background: var(--ink); color: #fff; }
+  .foodbtn.on { background: var(--pink) !important; color: #fff; }
+  .arc { position: relative; margin-top: -64px; background: var(--cream); border-radius: 50% 50% 0 0 / 64px 64px 0 0; padding: 50px 20px 130px; }
+  .bubbles { position: absolute; top: -34px; left: 0; right: 0; display: flex; gap: 10px; overflow-x: auto; padding: 0 20px 6px; align-items: flex-end; scrollbar-width: none; }
+  .bubbles::-webkit-scrollbar { display: none; }
+  .bub { flex: 0 0 auto; width: 54px; height: 54px; border-radius: 50%; background: center/cover; border: 3px solid var(--cream); box-shadow: 0 4px 10px rgba(0,0,0,.15); transition: all .25s; position: relative; }
+  .bub.on { width: 80px; height: 80px; border-color: #fff; box-shadow: 0 0 0 3px var(--pink), 0 8px 18px rgba(0,0,0,.2); }
+  .bub i { position: absolute; bottom: -2px; right: -2px; width: 20px; height: 20px; border-radius: 50%; background: var(--ink); color: #fff; font: 600 10px/20px var(--sans); text-align: center; font-style: normal; }
+  .bub.food i { background: var(--pink); }
+  .where { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; }
+  .where .loc { font-size: 14px; display: flex; align-items: center; gap: 6px; }
+  .where h2 { margin: 8px 0 6px; font-family: var(--serif); font-weight: 400; font-size: 32px; line-height: 1.08; }
+  .where .rate { font-size: 13px; color: var(--mute); }
+  .where .rate b { color: var(--ink); }
+  .price { flex: 0 0 auto; text-align: center; }
+  .price b { display: block; background: var(--teal); padding: 10px 16px; border-radius: 16px; font-size: 24px; font-weight: 600; letter-spacing: -.5px; }
+  .price span { display: inline-block; margin-top: -6px; background: var(--lav); padding: 6px 14px; border-radius: 12px; font-size: 13px; border: 2px solid var(--cream); position: relative; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0; }
+  .chips span { font-family: var(--serif); font-size: 15px; padding: 5px 14px; border: 1px solid #bdb4a6; border-radius: 99px; }
+  .chips .m-status { font-family: var(--sans); font-size: 12px; border: 0; }
+  .arc h3 { margin: 6px 0 6px; font-family: var(--serif); font-weight: 400; font-size: 23px; }
+  .arc p { margin: 0 0 18px; font-family: var(--serif); font-size: 17px; line-height: 1.5; color: #57524b; }
+  .dchips { display: flex; gap: 6px; overflow-x: auto; margin: 0 -20px; padding: 0 20px; scrollbar-width: none; }
+  .dchips::-webkit-scrollbar { display: none; }
+  .dchips button { flex: 0 0 auto; padding: 8px 12px; border-radius: 14px; background: #fff; font-size: 12px; text-align: left; }
+  .dchips button b { display: block; font-family: var(--serif); font-weight: 400; font-size: 17px; }
+  .dchips button.on { background: var(--ink); color: #fff; }
+  .dchips button.off { opacity: .35; }
+  .foot { position: absolute; z-index: 40; left: 12px; right: 12px; bottom: 14px; background: var(--sand); border-radius: 26px; padding: 12px 12px 12px 18px; display: flex; align-items: center; gap: 10px; }
+  .foot .stay { flex: 1; min-width: 0; text-align: left; }
+  .foot small { display: block; font-size: 12px; color: var(--mute); }
+  .foot b { font-family: var(--serif); font-weight: 400; font-size: 18px; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .book { display: flex; align-items: center; gap: 12px; padding: 6px 6px 6px 18px; border-radius: 99px; background: #fff; font-family: var(--serif); font-size: 18px; text-decoration: none; color: var(--ink); }
+  .book i { width: 44px; height: 44px; border-radius: 50%; background: var(--pink); color: #fff; display: grid; place-items: center; font-style: normal; font-size: 18px; }
+
+  /* day: list view + map */
+  .dtitle { margin: 4px 0 12px; }
+  .dtitle small { font-size: 12.5px; color: var(--mute); }
+  .dtitle h2 { margin: 2px 0 0; font-family: var(--serif); font-weight: 400; font-size: 32px; }
+  .topline { display: flex; gap: 8px; align-items: center; margin-bottom: 14px; }
+  .topline .seg { margin: 0; background: #fff; }
+  .topline .circ { margin-left: auto; }
+  .lrow { display: flex; gap: 14px; align-items: center; width: 100%; text-align: left; padding: 10px 0; border-bottom: 1px solid var(--line); animation: rise .4s both; animation-delay: var(--d); }
+  .lrow .th { flex: 0 0 76px; height: 76px; border-radius: 18px; background: center/cover; }
+  .lrow .tx { flex: 1; min-width: 0; }
+  .lrow b { display: block; font-family: var(--serif); font-weight: 400; font-size: 20px; line-height: 1.15; }
+  .lrow small { font-size: 12px; color: var(--mute); }
+  .lrow .tm { text-align: right; font-weight: 600; font-size: 14px; }
+  .lrow .tm span { display: block; font-weight: 400; font-size: 11px; color: var(--mute); }
+  .leg { font-family: var(--serif); font-size: 14px; color: var(--mute); padding: 6px 0 0 90px; }
+  .mapcard { position: relative; height: 330px; border-radius: 26px; overflow: hidden; }
+  #fmap { position: absolute; inset: 0; background: #e8e2d8; }
+  .mi { display: flex; gap: 12px; align-items: center; width: 100%; text-align: left; padding: 8px; border-radius: 18px; margin-top: 6px; }
+  .mi.on { background: #fff; }
+  .mi .n { flex: 0 0 28px; height: 28px; border-radius: 50%; background: var(--lav); font-size: 12px; font-weight: 600; display: grid; place-items: center; }
+  .mi.food .n { background: var(--pink); color: #fff; }
+  .mi .th { flex: 0 0 46px; height: 46px; border-radius: 50%; background: center/cover; }
+  .mi b { display: block; font-family: var(--serif); font-weight: 400; font-size: 17px; }
+  .mi small { font-size: 11.5px; color: var(--mute); }
+  .mi .tm { margin-left: auto; font-size: 13px; font-weight: 600; }
+  .navlink { position: absolute; z-index: 500; right: 12px; bottom: 12px; display: flex; align-items: center; gap: 10px; padding: 5px 5px 5px 16px; border-radius: 99px; background: #fff; font-family: var(--serif); font-size: 16px; text-decoration: none; color: var(--ink); }
+  .navlink i { width: 36px; height: 36px; border-radius: 50%; background: var(--pink); color: #fff; display: grid; place-items: center; font-style: normal; }
+  .pin { width: 28px; height: 28px; border-radius: 50%; background: var(--ink); color: #fff; font: 600 12px/28px var(--sans); text-align: center; box-shadow: 0 0 0 3px #fff; transition: transform .2s; }
+  .pin.is-food { background: var(--pink); }
+  .pin-wrap.is-on .pin { transform: scale(1.35); }
+
+  /* memo */
+  .memo .m-summary .m-tile { background: var(--lav); box-shadow: none; }
+  .memo .m-summary .m-tile .m-ico { background: var(--lav2); border-radius: 50%; }
+  .memo .m-summary .m-tile em { font-size: 30px; }
+  .memo .m-tabs { margin-top: 20px; }
+
+  .empty { text-align: center; padding: 30px 10px; font-family: var(--serif); font-size: 18px; color: var(--mute); }
+
+  /* tabbar */
+  .tabbar { position: absolute; z-index: 40; left: 50%; bottom: 18px; transform: translateX(-50%); display: flex; align-items: center; gap: 6px; padding: 6px; border-radius: 99px; background: #fff; box-shadow: 0 10px 30px -12px rgba(0,0,0,.25); }
+  .app[data-mode="day"]:not(.v-list) .tabbar { display: none; }
+  .tabbar button { height: 48px; min-width: 48px; border-radius: 99px; display: flex; align-items: center; gap: 8px; padding: 0 0 0 0; justify-content: center; font-size: 14px; }
+  .tabbar button span { display: none; }
+  .tabbar button i { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; font-style: normal; border: 1px solid var(--line); }
+  .tabbar button svg { width: 20px; height: 20px; }
+  .tabbar button.on { padding-left: 16px; }
+  .tabbar button.on span { display: inline; white-space: nowrap; }
+  .tabbar button.on i { background: var(--pink); color: #fff; border-color: var(--pink); }
+
+  .sheet { position: absolute; inset: 0; z-index: 60; background: rgba(31,29,26,.35); display: flex; align-items: flex-end; opacity: 0; pointer-events: none; transition: opacity .25s; }
+  .sheet.open { opacity: 1; pointer-events: auto; }
+  .panel { width: 100%; background: var(--cream); border-radius: 28px 28px 0 0; padding: 20px 18px 26px; transform: translateY(40px); transition: transform .35s; }
+  .sheet.open .panel { transform: none; }
+
+  @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <main class="stage" id="stage"></main>
+  <nav class="tabbar">
+    <button data-mode="home"><span>Home</span><i><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></svg></i></button>
+    <button data-mode="day"><span>行程</span><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg></i></button>
+    <button data-mode="map"><span>地圖</span><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m9 4-6 2.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z"/></svg></i></button>
+    <button data-mode="memo"><span>備忘</span><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg></i></button>
+  </nav>
+  <div class="sheet" id="sheet"><div class="panel" data-panel></div></div>
+</div>
+
+<script src="../vendor/leaflet/leaflet.js"></script>
+<script src="../js/data.js"></script>
+<script src="common.js"></script>
+<script src="memo.js"></script>
+<script src="fuse.js"></script>
+<script>
+(function () {
+  const M = window.MOCK, T = M.trip, esc = M.esc, MEMO = window.MEMO;
+  const $ = (id) => document.getElementById(id);
+  const day = (S) => T.days.find((d) => d.day === S.day);
+  let view = "photo"; // day sub-view: photo | list
+
+  const empty = `<div class="empty">這天沒有排餐廳。<br/>點 🍴 取消篩選，或換一天。</div>`;
+  const dchips = (S) => `<div class="dchips">${T.days.map((d) => `<button class="${d.day === S.day ? "on" : ""}${S.food && !M.foodCount(d.day) ? " off" : ""}" data-day="${d.day}"><b>D${d.day}</b>${d.date.slice(5)}</button>`).join("")}</div>`;
+  const seg = () => `<div class="seg"><button class="${view === "photo" ? "on" : ""}" data-view="photo">照片</button><button class="${view === "list" ? "on" : ""}" data-view="list">清單</button><button data-mode="map">地圖</button></div>`;
+  const foodBtn = (S) => `<button class="circ foodbtn${S.food ? " on" : ""}" data-food aria-label="只看美食">🍴</button>`;
+
+  const views = {
+    home(S) {
+      const s = MEMO.stats(), pend = MEMO.pending();
+      const tiles = [
+        ["🧳", "必帶", `data-mode="memo" data-mtab="packing"`, s.pack[1] - s.pack[0]],
+        ["🍽", "預約", `data-mode="memo" data-mtab="res"`, s.res[1] - s.res[0]],
+        ["🛏", "住宿", `data-mode="memo" data-mtab="hotels"`, 0],
+        ["✈", "機票", `data-mode="memo" data-mtab="flights"`, 0],
+        ["🗺", "地圖", `data-mode="map"`, 0],
+        ["🍜", "美食", `data-gofood`, 0],
+        ["🕒", "時間軸", `data-goview="list"`, 0],
+        ["📷", "照片", `data-goview="photo"`, 0]
+      ];
+      return `<div class="pad">
+        <div class="hdr"><div><small>Good Morning</small><h1>Hi, 旅人</h1></div>
+          <button class="circ ml" data-mode="memo" data-mtab="res" aria-label="待辦"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6 16V11a6 6 0 1 1 12 0v5l2 2H4zM10 21h4"/></svg>${pend ? "<i></i>" : ""}</button>
+          <div class="av" style="background-image:url('${M.place("小樽運河").src}')"></div></div>
+        <div class="intro"><span>🇯🇵</span><span><b>北海道 10 日</b> · ${T.startDate.slice(5)} – ${T.endDate.slice(5)}</span><button class="go" data-goview="photo" aria-label="開始">→</button></div>
+        <div class="grid8">${tiles.map(([ic, l, attr, n]) => `<button class="g" ${attr}><span>${ic}${n ? `<i>${n}</i>` : ""}</span>${l}</button>`).join("")}</div>
+        <div class="sech"><h2>每日行程</h2><span>${T.days.length} 天</span></div>
+        <div class="picks">${T.days.map((d, i) => {
+          const f = M.foodCount(d.day);
+          return `<button class="pk" data-goday="${d.day}" style="background-image:url('${M.dayCover(d)}');--d:${i * 40}ms">
+            <span class="tag">Day ${d.day} · ${d.date.slice(5)}</span>
+            <div class="cap"><h3>${esc(d.title)}</h3><small>📍 <b>${d.stops.length}</b> 站${f ? `　🍴 <b>${f}</b> 間餐廳` : ""}　週${d.weekday}</small></div></button>`;
+        }).join("")}</div></div>`;
+    },
+    day(S) {
+      const d = day(S);
+      if (view === "list") {
+        return `<div class="pad"><div class="topline">${seg()}${foodBtn(S)}</div>
+          <div class="dtitle"><small>Day ${d.day} · ${d.date} 週${d.weekday}</small><h2>${esc(d.title)}</h2></div>
+          ${dchips(S)}<div style="height:10px"></div>
+          ${MEMO.html.dayStrip(S.day)}
+          ${S.list.length ? S.list.map((s, i) => `${i > 0 && !S.food ? `<div class="leg">↓ ${M.fmtKm(s.leg)}</div>` : ""}
+            <button class="lrow" data-sel="${i}" style="--d:${i * 40}ms"><span class="th" style="background-image:url('${s.p.src}')"></span>
+            <span class="tx"><b>${esc(s.place)}</b><small>${esc(s.p.label)} · ${M.stay(s.stay)}</small> ${MEMO.badge(S.day, s.place)}</span>
+            <span class="tm">${s.time}<span>No.${s.no}</span></span></button>`).join("") : empty}</div>`;
+      }
+      const s = S.list[S.idx];
+      const h = MEMO.hotelOn(S.day);
+      if (!s) return `<div class="pad"><div class="topline">${seg()}${foodBtn(S)}</div>${dchips(S)}${empty}</div>`;
+      return `<div class="hero" style="background-image:url('${s.p.src}')">
+          <div class="hbar"><button class="circ" data-mode="home" aria-label="返回">←</button>${seg()}${foodBtn(S)}</div></div>
+        <section class="arc">
+          <div class="bubbles">${S.list.map((x, i) => `<button class="bub${i === S.idx ? " on" : ""}${x.food ? " food" : ""}" data-sel="${i}" style="background-image:url('${x.p.src}')"><i>${x.no}</i></button>`).join("")}</div>
+          <div class="where"><div><div class="loc">🇯🇵 Day ${d.day} · ${esc(d.title)}</div><h2>${esc(s.place)}</h2>
+            <div class="rate">第 <b>${s.no}</b> / ${M.stops(S.day).length} 站 · ${esc(s.p.label)}</div></div>
+            <div class="price"><b>${s.time}</b><span>${M.stay(s.stay)}</span></div></div>
+          <div class="chips"><span>${M.KIND[s.p.kind].icon} ${esc(s.p.label)}</span>${s.no > 1 ? `<span>距上站 ${M.fmtKm(s.leg)}</span>` : `<span>今日起點</span>`}${MEMO.badge(S.day, s.place)}</div>
+          <h3>介紹</h3><p>${esc(s.p.blurb)}</p>
+          <h3>切換天數</h3>${dchips(S)}
+        </section>
+        <div class="foot">
+          <button class="stay" ${h ? `data-medit="hotels:${h.id}"` : ""}><small>${h ? "今晚住宿" : "最後一天"}</small><b>${h ? esc(h.name) + (h.conf ? " ✓" : "") : "新千歲機場返程"}</b></button>
+          <a class="book" href="${M.mapsLink(s.p)}" target="_blank" rel="noopener">導航<i>↗</i></a></div>`;
+    },
+    map(S) {
+      const d = day(S);
+      return `<div class="pad"><div class="topline"><div class="dtitle" style="margin:0"><small>Day ${d.day} · ${d.date.slice(5)}</small><h2 style="font-size:26px">今日路線</h2></div>${foodBtn(S)}</div>
+        ${dchips(S)}<div style="height:14px"></div>
+        ${S.list.length ? `<div class="mapcard"><div id="fmap"></div><a class="navlink" id="navlink" target="_blank" rel="noopener">導航<i>↗</i></a></div>
+        ${S.list.map((s, i) => `<button class="mi${s.food ? " food" : ""}" data-pick="${i}"><span class="n">${s.no}</span><span class="th" style="background-image:url('${s.p.src}')"></span>
+          <span><b>${esc(s.place)}</b><small>${esc(s.p.label)}${i > 0 && !S.food ? ` · ${M.fmtKm(s.leg)}` : ""}</small></span><span class="tm">${s.time}</span></button>`).join("")}` : empty}</div>`;
+    },
+    memo() {
+      return `<div class="pad memo"><div class="dtitle"><small>Trip notes</small><h2>旅行備忘錄</h2></div>
+        ${MEMO.html.summary()}${MEMO.html.tabs()}${MEMO.html.body()}<button class="m-reset" data-mreset>清除我的備忘</button></div>`;
+    }
+  };
+
+  function centerDay() {
+    document.querySelectorAll(".dchips").forEach((row) => {
+      const on = row.querySelector(".on");
+      if (on) row.scrollLeft = on.getBoundingClientRect().left - row.getBoundingClientRect().left + row.scrollLeft - 20;
+    });
+  }
+  const f = Fuse({ app: $("app"), stage: $("stage"), sheet: $("sheet"), modes: ["home", "day", "map", "memo"], views, detail: () => "",
+    mapOpt: { line: "#1f1d1a", dash: "1 8" },
+    after() { $("app").classList.toggle("v-list", view === "list"); centerDay(); } });
+  MEMO.sheet = $("sheet");
+  MEMO.rerender = f.render;
+
+  // page-specific navigation (runs before the shared controller)
+  document.addEventListener("click", (e) => {
+    const t = e.target.closest("[data-sel],[data-goday],[data-goview],[data-gofood],[data-view]");
+    if (!t) return;
+    e.stopPropagation();
+    const d = t.dataset, S = f.S;
+    if (d.sel) { S.idx = +d.sel; view = "photo"; S.mode = "day"; }
+    if (d.goday) { S.day = +d.goday; S.idx = 0; view = "photo"; S.mode = "day"; }
+    if (d.goview) { view = d.goview; S.mode = "day"; }
+    if (d.view) { view = d.view; }
+    if (d.gofood != null) { S.food = true; S.idx = 0; view = "list"; S.mode = "day"; }
+    f.render();
+    $("stage").scrollTop = 0;
+  }, true);
+
+  const H = new URLSearchParams(location.hash.slice(1));
+  if (H.get("view")) { view = H.get("view"); }
+  if (H.get("tab")) { MEMO.tab = H.get("tab"); }
+  f.render();
+})();
+</script>
+</body>
+</html>

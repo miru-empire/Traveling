@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1" />
+<title>Mock J · Discover × Story</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="../vendor/leaflet/leaflet.css" />
+<style>
+  :root {
+    --bg: #eef0f2;
+    --ink: #121212;
+    --mute: #7b8087;
+    --pink: #e9b9b0;
+    --pink-ink: #5a2f28;
+    --food: #f0c59a;
+    --food-ink: #4a2a0b;
+    --dot: #e48b6b;
+    --r: 28px;
+    --sans: "Inter", "Noto Sans TC", system-ui, sans-serif;
+    --m-accent: var(--ink); --m-accent-ink: #fff; --m-soft: #e3e6ea; --m-card: #fff; --m-ink: var(--ink); --m-mute: var(--mute); --m-line: transparent; --m-r: 22px; --m-head: "Bebas Neue", "Noto Sans TC", sans-serif;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font-family: var(--sans); }
+  button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+  .app { position: relative; max-width: 430px; height: 100dvh; margin: 0 auto; overflow: hidden; background: var(--bg); }
+  .stage { position: absolute; inset: 0; overflow-y: auto; scrollbar-width: none; }
+  .stage::-webkit-scrollbar { display: none; }
+  .app[data-mode="story"] .stage { overflow: hidden; background: #000; }
+  .pad { padding: 14px 18px 120px; }
+
+  /* ---------- Splash (A) ---------- */
+  .splash { position: absolute; inset: 0; z-index: 80; color: #fff; display: flex; flex-direction: column; justify-content: flex-end; padding: 0 22px 34px; transition: transform .6s cubic-bezier(.7,0,.2,1), opacity .6s; }
+  .splash.out { transform: translateY(-100%); opacity: 0; pointer-events: none; }
+  .splash .bg { position: absolute; inset: 0; background: center/cover; }
+  .splash .bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10,20,35,.15) 0%, rgba(0,0,0,0) 30%, rgba(14,14,14,.55) 58%, #141414 82%); }
+  .splash > * { position: relative; }
+  .splash .seal { position: absolute; top: 58px; left: 50%; transform: translateX(-50%); width: 40px; height: 40px; border-radius: 50%; background: var(--pink); color: #2b1612; display: grid; place-items: center; font-size: 20px; }
+  .splash .word { position: absolute; top: 112px; left: 0; right: 0; text-align: center; font-family: "Bebas Neue"; font-size: 104px; line-height: .86; }
+  .splash small { font-size: 13px; opacity: .85; }
+  .splash h1 { margin: 8px 0 10px; font-size: 34px; line-height: 1.15; font-weight: 600; letter-spacing: -.5px; }
+  .splash p { margin: 0 0 26px; font-size: 14px; line-height: 1.55; opacity: .8; }
+  .splash .go { height: 56px; border-radius: 99px; border: 1px solid rgba(255,255,255,.35); color: #fff; font-weight: 600; backdrop-filter: blur(8px); }
+
+  /* ---------- Header + days (A) ---------- */
+  .head { display: flex; align-items: center; justify-content: space-between; padding: 6px 0 14px; }
+  .avatar { width: 46px; height: 46px; border-radius: 50%; background: center/cover; box-shadow: 0 0 0 3px #fff; }
+  .title { font-family: "Bebas Neue"; font-size: 50px; line-height: .9; text-align: center; }
+  .title small { display: block; font-family: var(--sans); font-size: 11px; letter-spacing: 3px; color: var(--mute); font-weight: 600; }
+  .circle { width: 46px; height: 46px; border-radius: 50%; border: 1.5px solid #c9cdd2; display: grid; place-items: center; position: relative; }
+  .circle svg { width: 20px; height: 20px; }
+  .circle i { position: absolute; top: -3px; right: -3px; min-width: 18px; height: 18px; border-radius: 9px; background: var(--dot); color: #fff; font: 700 10px/18px var(--sans); font-style: normal; text-align: center; padding: 0 4px; }
+  .days { display: flex; gap: 8px; overflow-x: auto; margin: 0 -18px; padding: 2px 18px 12px; scrollbar-width: none; }
+  .days::-webkit-scrollbar { display: none; }
+  .day { flex: 0 0 auto; min-width: 58px; padding: 9px 10px 8px; border-radius: 20px; background: #fff; text-align: center; position: relative; }
+  .day b { display: block; font-family: "Bebas Neue"; font-size: 24px; line-height: 1; font-weight: 400; }
+  .day span { font-size: 11px; color: var(--mute); }
+  .day.on { background: var(--ink); color: #fff; }
+  .day.on span { color: #bbb; }
+  .day.off { opacity: .35; }
+  .day i { position: absolute; top: 6px; right: 7px; width: 7px; height: 7px; border-radius: 50%; background: var(--dot); }
+  .dayhead { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; margin: 6px 0 10px; }
+  .dayhead h2 { margin: 0; font-size: 22px; letter-spacing: -.3px; }
+  .dayhead p { margin: 3px 0 0; font-size: 12px; color: var(--mute); }
+  .tools { display: flex; gap: 8px; align-items: center; margin-bottom: 14px; }
+  .seg { display: flex; padding: 3px; border-radius: 99px; background: #fff; }
+  .seg button { height: 32px; padding: 0 13px; border-radius: 99px; font-size: 12.5px; font-weight: 600; color: var(--mute); }
+  .seg button.on { background: var(--ink); color: #fff; }
+  .filter { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; height: 38px; padding: 0 13px; border-radius: 99px; background: #fff; font-size: 13px; font-weight: 600; }
+  .filter.on { background: var(--pink); color: var(--pink-ink); }
+  .filter em { font-style: normal; font-size: 11px; background: rgba(0,0,0,.08); padding: 1px 7px; border-radius: 9px; }
+  .strip { margin: -4px 0 14px; }
+  .strip .m-chip { background: #fff; box-shadow: none; }
+
+  /* ---------- Photo cards (A) ---------- */
+  .cards { display: grid; gap: 14px; }
+  .card { position: relative; height: 262px; border-radius: var(--r); overflow: hidden; color: #fff; background: #ccc center/cover; box-shadow: 0 10px 24px -14px rgba(0,0,0,.5); animation: rise .45s both; animation-delay: var(--d); cursor: pointer; }
+  .card::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0) 38%, rgba(0,0,0,.72)); }
+  .card > * { position: relative; z-index: 1; }
+  .tag { position: absolute; top: 14px; left: 14px; padding: 6px 12px; border-radius: 99px; background: var(--pink); color: var(--pink-ink); font-size: 12px; font-weight: 600; }
+  .tag.food { background: var(--food); color: var(--food-ink); }
+  .card .m-status { position: absolute; top: 48px; left: 14px; }
+  .heart { position: absolute; top: 12px; right: 12px; width: 34px; height: 34px; border-radius: 50%; background: rgba(255,255,255,.9); color: #111; display: grid; place-items: center; font-size: 15px; }
+  .heart.on { color: #e0533d; }
+  .play { position: absolute; top: 54px; right: 12px; width: 34px; height: 34px; border-radius: 50%; background: rgba(255,255,255,.25); backdrop-filter: blur(8px); display: grid; place-items: center; font-size: 11px; }
+  .card .no { position: absolute; top: 18px; left: 50%; transform: translateX(-50%); font-family: "Bebas Neue"; font-size: 15px; letter-spacing: 2px; }
+  .card .bottom { position: absolute; left: 16px; right: 16px; bottom: 14px; display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+  .card h3 { margin: 0 0 4px; font-size: 20px; font-weight: 600; }
+  .card p { margin: 0; font-size: 12.5px; line-height: 1.4; opacity: .86; }
+  .card .time { text-align: right; flex: 0 0 auto; }
+  .card .time b { display: block; font-size: 20px; font-weight: 600; }
+  .card .time span { font-size: 11.5px; opacity: .8; }
+  .legline { text-align: center; font-size: 11px; color: var(--mute); margin: -4px 0 -4px; }
+
+  /* timeline (A) */
+  .row { display: grid; grid-template-columns: 50px 1fr; gap: 10px; animation: rise .4s both; animation-delay: var(--d); }
+  .row .t { font-weight: 600; font-size: 13px; padding-top: 14px; text-align: right; }
+  .row .t small { display: block; font-weight: 500; color: var(--mute); font-size: 10.5px; }
+  .row .body { position: relative; padding: 0 0 6px 20px; border-left: 2px dashed #c7cbd0; }
+  .row:last-child .body { border-left-color: transparent; }
+  .row .body::before { content: ""; position: absolute; left: -7px; top: 17px; width: 12px; height: 12px; border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 3px var(--bg); }
+  .row.food .body::before { background: var(--dot); }
+  .tile { display: flex; gap: 12px; align-items: center; background: #fff; border-radius: 22px; padding: 8px; width: 100%; text-align: left; }
+  .thumb { flex: 0 0 74px; height: 74px; border-radius: 16px; background: #ddd center/cover; }
+  .tile h4 { margin: 0 0 3px; font-size: 15px; }
+  .tile p { margin: 0; font-size: 12px; color: var(--mute); line-height: 1.4; }
+  .tile .k { font-size: 10.5px; font-weight: 700; color: var(--pink-ink); background: var(--pink); padding: 2px 8px; border-radius: 9px; display: inline-block; margin-bottom: 4px; }
+  .tile .k.food { background: var(--food); color: var(--food-ink); }
+  .leg { font-size: 11px; color: var(--mute); padding: 6px 0 8px 2px; }
+
+  /* map (A) */
+  .mapwrap { position: relative; height: calc(100dvh - 290px); min-height: 400px; border-radius: var(--r); overflow: hidden; background: #dde3e8; }
+  #fmap { position: absolute; inset: 0; }
+  .mstrip { position: absolute; left: 0; right: 0; bottom: 12px; z-index: 500; display: flex; gap: 10px; overflow-x: auto; padding: 0 12px; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  .mstrip::-webkit-scrollbar { display: none; }
+  .mini { flex: 0 0 210px; scroll-snap-align: start; display: flex; gap: 10px; align-items: center; background: #fff; border-radius: 20px; padding: 7px; text-align: left; box-shadow: 0 8px 20px -10px rgba(0,0,0,.4); border: 2px solid transparent; }
+  .mini.on { border-color: var(--ink); }
+  .mini .thumb { flex-basis: 52px; height: 52px; border-radius: 14px; }
+  .mini b { display: block; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 130px; }
+  .mini span { font-size: 11px; color: var(--mute); }
+  .navfab { position: absolute; z-index: 500; top: 12px; right: 12px; height: 38px; padding: 0 14px; border-radius: 99px; background: var(--ink); color: #fff; font-size: 12.5px; font-weight: 600; display: grid; place-items: center; text-decoration: none; }
+  .pin { width: 28px; height: 28px; border-radius: 50%; background: #121212; color: #fff; font: 700 12px/28px var(--sans); text-align: center; box-shadow: 0 0 0 3px #fff, 0 4px 10px rgba(0,0,0,.3); transition: transform .2s; }
+  .pin.is-food { background: var(--dot); }
+  .pin-wrap.is-on .pin { transform: scale(1.35); }
+
+  /* ---------- Story (C, in A colours) ---------- */
+  .story { position: absolute; inset: 0; color: #fff; }
+  .story .sph { position: absolute; inset: 0; background: center/cover; animation: kb 7s ease-out forwards; }
+  .story .sph::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.5) 0%, rgba(0,0,0,0) 22%, rgba(0,0,0,0) 42%, rgba(0,0,0,.88) 100%); }
+  .sbar { position: absolute; z-index: 3; top: 14px; left: 14px; right: 14px; display: flex; gap: 4px; }
+  .sbar i { flex: 1; height: 3px; border-radius: 3px; background: rgba(255,255,255,.3); overflow: hidden; }
+  .sbar i b { display: block; height: 100%; width: 0; background: #fff; }
+  .sbar i.done b { width: 100%; }
+  .sbar i.food.done b, .sbar i.food.now b { background: var(--food); }
+  .sbar i.now b { animation: fill 6.5s linear forwards; }
+  .stop { position: absolute; z-index: 3; top: 28px; left: 14px; right: 14px; display: flex; align-items: center; gap: 8px; }
+  .stop .who { width: 36px; height: 36px; border-radius: 50%; background: center/cover; box-shadow: 0 0 0 2px #fff; }
+  .stop .lbl { font-size: 13px; font-weight: 600; line-height: 1.2; }
+  .stop .lbl small { display: block; font-weight: 400; opacity: .8; font-size: 11.5px; }
+  .stop .x { margin-left: auto; width: 36px; height: 36px; border-radius: 50%; background: rgba(255,255,255,.18); backdrop-filter: blur(8px); font-size: 15px; }
+  .stop .cnt { font-family: "Bebas Neue"; font-size: 17px; letter-spacing: 1px; opacity: .9; }
+  .tz { position: absolute; z-index: 2; top: 80px; bottom: 330px; width: 42%; }
+  .tz.l { left: 0; } .tz.r { right: 0; }
+  .scap { position: absolute; z-index: 3; left: 20px; right: 20px; bottom: 182px; }
+  .scap .pills { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+  .scap .tag { position: static; }
+  .glass { padding: 6px 12px; border-radius: 99px; background: rgba(255,255,255,.18); backdrop-filter: blur(10px); font-size: 12px; font-weight: 600; }
+  .scap h1 { margin: 0; font-family: "Bebas Neue", "Noto Sans TC"; font-weight: 400; font-size: 54px; line-height: .95; letter-spacing: .5px; animation: up .45s both; }
+  .scap h1.zh { font-family: "Noto Sans TC"; font-weight: 900; font-size: 36px; line-height: 1.15; letter-spacing: -.5px; }
+  .scap p { margin: 10px 0 14px; font-size: 14px; line-height: 1.55; opacity: .9; animation: up .45s .06s both; }
+  .scap .acts { display: flex; gap: 8px; }
+  .sbtn { height: 42px; padding: 0 18px; border-radius: 99px; border: 1px solid rgba(255,255,255,.4); font-size: 13.5px; font-weight: 600; color: #fff; display: inline-flex; align-items: center; text-decoration: none; backdrop-filter: blur(8px); }
+  .sbtn.solid { background: #fff; color: var(--ink); border-color: #fff; }
+  .sdock { position: absolute; z-index: 3; left: 0; right: 0; bottom: 96px; display: flex; gap: 8px; overflow-x: auto; padding: 0 14px; scrollbar-width: none; }
+  .sdock::-webkit-scrollbar { display: none; }
+  .dt { flex: 0 0 54px; height: 68px; border-radius: 16px; background: center/cover; position: relative; overflow: hidden; color: #fff; text-align: left; padding: 6px; display: flex; flex-direction: column; justify-content: flex-end; border: 2px solid transparent; opacity: .7; transition: all .2s; }
+  .dt::before { content: ""; position: absolute; inset: 0; background: rgba(0,0,0,.35); }
+  .dt > * { position: relative; }
+  .dt b { font-family: "Bebas Neue"; font-size: 19px; font-weight: 400; line-height: 1; }
+  .dt span { font-size: 9.5px; }
+  .dt.on { border-color: #fff; opacity: 1; transform: translateY(-3px); }
+  .dt.off { opacity: .25; }
+  .dt i { position: absolute; top: 5px; right: 5px; width: 7px; height: 7px; border-radius: 50%; background: var(--food); }
+  .story .empty { position: absolute; left: 20px; right: 20px; top: 120px; }
+
+  .empty { background: #fff; border-radius: var(--r); padding: 30px 22px; text-align: center; color: var(--mute); font-size: 14px; }
+  .empty b { display: block; font-size: 30px; margin-bottom: 6px; }
+
+  /* memo */
+  .mtitle { font-family: "Bebas Neue"; font-size: 46px; line-height: .9; margin: 6px 0 4px; }
+  .msub { font-size: 12.5px; color: var(--mute); margin: 0 0 16px; }
+  .memo .m-tile em { font-size: 30px; }
+  .memo .m-tile .m-ico { background: var(--pink); }
+  .memo .m-tabs { margin-top: 18px; }
+  .memo .m-dir { background: var(--pink); color: var(--pink-ink); }
+  .memo .m-route b { font-size: 40px; }
+
+  /* tabbar (A glass) */
+  .tabbar { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 40; display: flex; gap: 6px; padding: 6px; border-radius: 99px; background: rgba(40,40,40,.55); backdrop-filter: blur(16px) saturate(1.4); -webkit-backdrop-filter: blur(16px) saturate(1.4); box-shadow: 0 10px 30px -10px rgba(0,0,0,.5); }
+  .tabbar button { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; color: #fff; transition: background .2s, color .2s; }
+  .tabbar button.on { background: #fff; color: #111; }
+  .tabbar svg { width: 22px; height: 22px; }
+
+  /* sheet (A) */
+  .sheet { position: absolute; inset: 0; z-index: 60; background: rgba(0,0,0,.35); display: flex; align-items: flex-end; opacity: 0; pointer-events: none; transition: opacity .25s; }
+  .sheet.open { opacity: 1; pointer-events: auto; }
+  .panel { width: 100%; background: #fff; border-radius: 30px 30px 0 0; padding: 10px 10px 26px; transform: translateY(40px); transition: transform .3s; }
+  .sheet.open .panel { transform: none; }
+  .panel .m-form { padding: 12px 10px 0; }
+  .sph2 { height: 240px; border-radius: 24px; background: center/cover; position: relative; }
+  .sin { padding: 16px 10px 0; }
+  .sin h3 { margin: 6px 0 4px; font-size: 22px; }
+  .sin p { color: #555; font-size: 14px; line-height: 1.6; }
+  .facts { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; margin: 12px 0; }
+  .facts div { background: var(--bg); border-radius: 16px; padding: 10px; }
+  .facts small { display: block; font-size: 10.5px; color: var(--mute); }
+  .facts b { font-size: 14px; }
+  .resv { display: flex; align-items: center; gap: 8px; background: var(--bg); border-radius: 16px; padding: 10px 12px; margin-bottom: 12px; font-size: 13px; }
+  .resv span:first-child { flex: 1; }
+  .btn { display: block; width: 100%; height: 54px; border-radius: 99px; background: var(--ink); color: #fff; font-weight: 600; text-align: center; line-height: 54px; text-decoration: none; }
+
+  @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+  @keyframes up { from { opacity: 0; transform: translateY(12px); } }
+  @keyframes kb { from { transform: scale(1.08); } to { transform: scale(1); } }
+  @keyframes fill { from { width: 0; } to { width: 100%; } }
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <section class="splash" id="splash">
+    <div class="bg" id="splashBg"></div>
+    <div class="seal">✳</div>
+    <div class="word">HOKKAIDO</div>
+    <small>Welcome to 北海道 · 冬日10日</small>
+    <h1>Your Winter Route<br />Starts Here</h1>
+    <p id="splashSub"></p>
+    <button class="go" id="go">Let's start</button>
+  </section>
+
+  <main class="stage" id="stage"></main>
+
+  <nav class="tabbar">
+    <button data-mode="photo" aria-label="照片"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg></button>
+    <button data-mode="story" aria-label="故事"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="m10.5 9 4 3-4 3z" fill="currentColor"/></svg></button>
+    <button data-mode="map" aria-label="地圖"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m9 4-6 2.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg></button>
+    <button data-mode="memo" aria-label="備忘錄"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg></button>
+  </nav>
+
+  <div class="sheet" id="sheet"><div class="panel" data-panel></div></div>
+</div>
+
+<script src="../vendor/leaflet/leaflet.js"></script>
+<script src="../js/data.js"></script>
+<script src="common.js"></script>
+<script src="memo.js"></script>
+<script src="fuse.js"></script>
+<script>
+(function () {
+  const M = window.MOCK, T = M.trip, esc = M.esc, MEMO = window.MEMO;
+  const $ = (id) => document.getElementById(id);
+  const day = (S) => T.days.find((d) => d.day === S.day);
+  const pad2 = (n) => String(n).padStart(2, "0");
+  const isLatin = (s) => /^[\x00-\x7F()（）]+$/.test(s);
+  let sub = "cards"; // photo mode: cards | timeline
+
+  $("splashBg").style.backgroundImage = `url('${M.place("函館山").src}')`;
+  $("splashSub").textContent = `${T.subtitle}。${T.startDate} – ${T.endDate}，照片、故事、地圖、美食與備忘錄都在這裡。`;
+  $("go").onclick = () => $("splash").classList.add("out");
+
+  const tag = (s) => `<span class="tag${s.food ? " food" : ""}">${M.KIND[s.p.kind].icon} ${esc(s.p.label)}</span>`;
+  const emptyFood = `<div class="empty"><b>🍙</b>這天沒有排餐廳<br/>關掉「只看美食」看完整行程</div>`;
+
+  function header() {
+    const pend = MEMO.pending();
+    return `<header class="head"><div class="avatar" style="background-image:url('${M.place("五稜郭公園").src}')"></div>
+      <div class="title">DISCOVER<small>HOKKAIDO · 10 DAYS</small></div>
+      <button class="circle" data-mode="memo" data-mtab="res" aria-label="待辦"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 16V11a6 6 0 1 1 12 0v5l2 2H4zM10 21h4"/></svg>${pend ? `<i>${pend}</i>` : ""}</button></header>`;
+  }
+  function days(S) {
+    return `<div class="days" data-row>${T.days.map((d) => `<button class="day${d.day === S.day ? " on" : ""}${S.food && !M.foodCount(d.day) ? " off" : ""}" data-day="${d.day}">
+      ${M.foodCount(d.day) ? "<i></i>" : ""}<b>D${d.day}</b><span>${d.date.slice(5).replace("/", ".")} ${d.weekday}</span></button>`).join("")}</div>`;
+  }
+  function dayHead(S, withSeg) {
+    const d = day(S), fc = M.foodCount(d.day);
+    return `<div class="dayhead"><div><h2>${esc(d.title)}</h2><p>${d.date} 週${d.weekday} · ${d.stops.length} 站${fc ? ` · ${fc} 間餐廳` : ""}</p></div></div>
+      <div class="tools">${withSeg ? `<div class="seg"><button class="${sub === "cards" ? "on" : ""}" data-sub="cards">照片卡</button><button class="${sub === "timeline" ? "on" : ""}" data-sub="timeline">時間軸</button></div>` : ""}
+        <button class="filter${S.food ? " on" : ""}" data-food>🍴 只看美食 <em>${fc}</em></button></div>
+      <div class="strip">${MEMO.html.dayStrip(S.day)}</div>`;
+  }
+
+  const views = {
+    photo(S) {
+      let body;
+      if (!S.list.length) body = emptyFood;
+      else if (sub === "cards") body = `<div class="cards">${S.list.map((s, i) => `
+        ${i > 0 && !S.food ? `<div class="legline">↓ 直線 ${M.fmtKm(s.leg)}</div>` : ""}
+        <article class="card" data-story="${i}" style="background-image:url('${s.p.src}');--d:${i * 50}ms">
+          ${tag(s)}${s.food ? MEMO.badge(S.day, s.place) : ""}
+          <span class="no">STOP ${pad2(s.no)}</span>
+          <button class="heart${S.liked.has(s.place) ? " on" : ""}" data-like="${esc(s.place)}">${S.liked.has(s.place) ? "♥" : "♡"}</button>
+          <span class="play">▶</span>
+          <div class="bottom"><div><h3>${esc(s.place)}</h3><p>${esc(s.p.blurb)}</p></div><div class="time"><b>${s.time}</b><span>${M.stay(s.stay)}</span></div></div>
+        </article>`).join("")}</div>`;
+      else body = S.list.map((s, i) => `
+        <div class="row${s.food ? " food" : ""}" style="--d:${i * 40}ms"><div class="t">${s.time}<small>${M.stay(s.stay)}</small></div>
+          <div class="body">${i > 0 && !S.food ? `<div class="leg">↓ 直線 ${M.fmtKm(s.leg)}</div>` : ""}
+            <button class="tile" data-story="${i}"><div class="thumb" style="background-image:url('${s.p.src}')"></div>
+            <div><span class="k${s.food ? " food" : ""}">${esc(s.p.label)}</span> ${MEMO.badge(S.day, s.place)}<h4>${esc(s.place)}</h4><p>${esc(s.p.blurb)}</p></div></button></div></div>`).join("");
+      return `<div class="pad">${header()}${days(S)}${dayHead(S, true)}${body}</div>`;
+    },
+    story(S) {
+      const d = day(S), s = S.list[S.idx];
+      const dock = `<div class="sdock" data-row>${T.days.map((x) => `<button class="dt${x.day === S.day ? " on" : ""}${S.food && !M.foodCount(x.day) ? " off" : ""}" data-day="${x.day}" style="background-image:url('${M.dayCover(x)}')">
+        ${M.foodCount(x.day) ? "<i></i>" : ""}<b>D${x.day}</b><span>${x.date.slice(5)}</span></button>`).join("")}</div>`;
+      if (!s) return `<div class="story">${emptyFood}${dock}</div>`;
+      return `<div class="story">
+        <div class="sph" style="background-image:url('${s.p.src}')"></div>
+        <div class="sbar">${S.list.map((x, i) => `<i class="${i < S.idx ? "done" : i === S.idx ? "now" : ""}${x.food ? " food" : ""}"><b></b></i>`).join("")}</div>
+        <div class="stop"><span class="who" style="background-image:url('${M.dayCover(d)}')"></span>
+          <span class="lbl">D${d.day} · ${esc(d.title)}<small>${d.date.slice(5)} 週${d.weekday}</small></span>
+          <span class="cnt" style="margin-left:auto">${pad2(S.idx + 1)} / ${pad2(S.list.length)}</span>
+          <button class="x" data-mode="photo" aria-label="關閉" style="margin-left:6px">✕</button></div>
+        <button class="tz l" data-step="-1" aria-label="上一站"></button><button class="tz r" data-step="1" aria-label="下一站"></button>
+        <div class="scap">
+          <div class="pills">${tag(s)}<span class="glass">${s.time} · ${M.stay(s.stay)}</span>${MEMO.badge(S.day, s.place)}</div>
+          <h1 class="${isLatin(s.place) ? "" : "zh"}">${esc(s.place)}</h1>
+          <p>${esc(s.p.blurb)}${s.no > 1 ? `　· 距上一站直線 ${M.fmtKm(s.leg)}` : ""}</p>
+          <div class="acts"><button class="sbtn solid" data-detail="${S.idx}">看詳情</button><a class="sbtn" href="${M.mapsLink(s.p)}" target="_blank" rel="noopener">導航 ↗</a></div>
+        </div>${dock}</div>`;
+    },
+    map(S) {
+      const body = S.list.length ? `<div class="mapwrap"><div id="fmap"></div><a class="navfab" id="navlink" target="_blank" rel="noopener">導航 ↗</a>
+        <div class="mstrip" data-scroll="x">${S.list.map((s, i) => `<button class="mini" data-pick="${i}"><div class="thumb" style="background-image:url('${s.p.src}')"></div>
+          <div><b>${s.no}. ${esc(s.place)}</b><span>${s.time} · ${esc(s.p.label)}</span></div></button>`).join("")}</div></div>` : emptyFood;
+      return `<div class="pad">${header()}${days(S)}${dayHead(S, false)}${body}</div>`;
+    },
+    memo() {
+      return `<div class="pad memo">${header()}<div class="mtitle">TRIP NOTES</div><p class="msub">必帶物品、預約、住宿、機票</p>
+        ${MEMO.html.summary()}${MEMO.html.tabs()}${MEMO.html.body()}<button class="m-reset" data-mreset>清除我的備忘</button></div>`;
+    }
+  };
+
+  function detail(s, S) {
+    const r = MEMO.resFor(S.day, s.place);
+    return `<div class="sph2" style="background-image:url('${s.p.src}')"></div><div class="sin">${tag(s).replace('class="tag', 'style="position:static;display:inline-block" class="tag')}
+      <h3>${esc(s.place)}</h3><p>${esc(s.p.blurb)}</p>
+      <div class="facts"><div><small>抵達</small><b>${s.time}</b></div><div><small>停留</small><b>${M.stay(s.stay)}</b></div><div><small>順序</small><b>第 ${s.no} 站</b></div></div>
+      ${r ? `<div class="resv"><span>🍽 ${r.type}預約${r.conf ? ` · #${esc(r.conf)}` : ""}</span>${MEMO.badge(S.day, s.place)}<button class="m-edit" data-medit="reservations:${esc(r.id)}">✎</button></div>` : ""}
+      <a class="btn" href="${M.mapsLink(s.p)}" target="_blank" rel="noopener">在 Google 地圖導航</a></div>`;
+  }
+
+  function centerDays() {
+    document.querySelectorAll("[data-row]").forEach((row) => {
+      const on = row.querySelector(".on");
+      if (on) row.scrollLeft = on.getBoundingClientRect().left - row.getBoundingClientRect().left + row.scrollLeft - 40;
+    });
+  }
+
+  const f = Fuse({ app: $("app"), stage: $("stage"), sheet: $("sheet"), modes: ["photo", "story", "map", "memo"], views, detail,
+    mapOpt: { line: "#121212", dash: "1 9" }, after: centerDays });
+  MEMO.sheet = $("sheet");
+  MEMO.rerender = f.render;
+
+  document.addEventListener("click", (e) => {
+    const t = e.target.closest("[data-sub]");
+    if (!t) return;
+    e.stopPropagation();
+    sub = t.dataset.sub;
+    f.render();
+  }, true);
+
+  const H = new URLSearchParams(location.hash.slice(1));
+  if (H.get("sub")) sub = H.get("sub");
+  if (H.get("tab")) MEMO.tab = H.get("tab");
+  if (H.has("skip") || H.has("mode")) $("splash").classList.add("out");
+  f.render();
+})();
+</script>
+</body>
+</html>

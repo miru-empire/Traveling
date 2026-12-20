@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<base href="../" />
+<title>美食地圖 C · 全程美食圖鑑</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css" />
+<link rel="stylesheet" href="mocks/nf.css" />
+<style>
+  .stats { display: flex; gap: 8px; margin: 12px 0 12px; }
+  .stats div { flex: 1; background: var(--card); border-radius: 16px; padding: 8px 10px; }
+  .stats b { font-family: var(--display); font-weight: 400; font-size: 26px; line-height: 1; display: block; }
+  .stats small { font-size: 10.5px; color: var(--mute); font-weight: 700; }
+  .mapcard { position: relative; height: 290px; border-radius: 26px; overflow: hidden; box-shadow: 0 10px 24px -16px rgba(0,0,0,.5); }
+  #map { position: absolute; inset: 0; }
+  .cities { position: absolute; z-index: 5; left: 0; right: 0; bottom: 10px; display: flex; gap: 6px; overflow-x: auto; padding: 0 10px; scrollbar-width: none; }
+  .cities::-webkit-scrollbar { display: none; }
+  .cities button { flex: 0 0 auto; height: 32px; padding: 0 11px; border-radius: 99px; background: rgba(255,255,255,.94); font-size: 12px; font-weight: 700; box-shadow: 0 4px 10px -6px rgba(0,0,0,.4); display: inline-flex; align-items: center; gap: 5px; }
+  .cities button i { width: 9px; height: 9px; border-radius: 50%; }
+  .cities button.on { background: var(--ink); color: #fff; }
+  .filters { margin: 12px -18px 4px; }
+  .filters .pill.on { background: var(--food); color: var(--food-ink); }
+  .grp h3 { display: flex; align-items: center; gap: 8px; margin: 18px 0 10px; font-size: 17px; }
+  .grp h3 i { width: 10px; height: 10px; border-radius: 50%; }
+  .grp h3 small { margin-left: auto; font-size: 11.5px; color: var(--mute); }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .tile { position: relative; height: 158px; border-radius: 20px; overflow: hidden; color: #fff; text-align: left; animation: rise .4s both; }
+  .tile::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.35), rgba(0,0,0,0) 35%, rgba(0,0,0,.75)); }
+  .tile > * { position: absolute; z-index: 1; }
+  .tile .d { left: 9px; top: 8px; font-family: var(--display); font-size: 18px; line-height: 1; }
+  .tile .d small { font-family: var(--sans); font-size: 10.5px; font-weight: 700; margin-left: 3px; }
+  .tile .r { right: 8px; top: 8px; font-size: 10.5px; font-weight: 700; padding: 3px 8px; border-radius: 99px; background: rgba(255,255,255,.9); color: var(--ink); }
+  .tile .r.pick, .tile .r.plan { background: var(--food); color: var(--food-ink); }
+  .tile .cap { left: 10px; right: 10px; bottom: 9px; }
+  .tile .cap b { display: block; font-size: 14px; line-height: 1.25; }
+  .tile .cap small { display: block; font-size: 11px; opacity: .85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tile.nophoto::after { background: none; }
+  .tile.nophoto { color: var(--ink); font-size: 34px; }
+  .tile.on { outline: 3px solid var(--ink); outline-offset: -3px; }
+  .dot { width: 14px; height: 14px; border-radius: 50%; border: 2.5px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,.35); }
+  .dot.backup, .dot.cand { width: 10px; height: 10px; border-width: 2px; opacity: .8; }
+  .dot.on { outline: 3px solid var(--ink); }
+  .empty { background: var(--card); border-radius: 20px; padding: 24px; text-align: center; color: var(--mute); font-size: 13px; margin-top: 14px; }
+</style>
+</head>
+<body>
+<div class="phone"><div class="scroll"><div class="pad" id="root"></div></div><div id="bar"></div></div>
+<script src="vendor/leaflet/leaflet.js"></script>
+<script src="js/data.js"></script>
+<script src="mocks/nf.js"></script>
+<script>
+NF.ready.then((N) => {
+  const { esc } = N;
+  const COLOR = { "函館": "#e48b6b", "洞爺湖": "#6b9be4", "登別": "#9b7be0", "札幌": "#1f8a4c", "小樽": "#d4a017" };
+  const geo = N.options.filter((o) => o.lat);
+  const cities = Object.keys(COLOR).filter((c) => geo.some((o) => o.city === c));
+  const nPick = N.options.filter((o) => o.role === "pick" || o.role === "plan").length;
+  let city = "all", role = "all", slot = "all";
+  const slots = [...new Set(N.options.map((o) => o.slot))];
+  document.getElementById("root").innerHTML = `
+    <div class="kicker">HOKKAIDO · 10 DAYS</div><h1 class="big">FOOD ATLAS</h1>
+    <div class="stats"><div><b>${N.options.length}</b><small>間餐廳</small></div><div><b>${nPick}</b><small>首選／已排</small></div><div><b>${N.options.length - nPick}</b><small>備案／候選</small></div><div><b>${cities.length}</b><small>個城市</small></div></div>
+    <div class="mapcard"><div id="map"></div><div class="cities" id="cities"></div></div>
+    <div class="pillrow filters" id="filters"></div><div id="list"></div>`;
+  document.getElementById("bar").innerHTML = N.tabbar("meals");
+  const map = L.map("map", { zoomControl: false, attributionControl: false });
+  N.tiles(map);
+  const layer = L.layerGroup().addTo(map);
+  function match(o) { return (city === "all" || o.city === city) && (slot === "all" || o.slot === slot) && (role === "all" || (role === "pick" ? (o.role === "pick" || o.role === "plan") : (o.role === "backup" || o.role === "cand"))); }
+  function render(fit) {
+    const list = N.options.filter(match);
+    document.getElementById("cities").innerHTML = [["all", "全部", "#121212"], ...cities.map((c) => [c, c, COLOR[c]])].map(([k, l, c]) => `<button class="${city === k ? "on" : ""}" data-city="${k}"><i style="background:${c}"></i>${l} ${k === "all" ? geo.length : geo.filter((o) => o.city === k).length}</button>`).join("");
+    document.getElementById("filters").innerHTML = [["role", "all", "全部"], ["role", "pick", "✓ 首選"], ["role", "backup", "備案"]].map(([t, k, l]) => `<button class="pill${role === k ? " on" : ""}" data-role="${k}">${l}</button>`).join("")
+      + `<span style="flex:0 0 1px;background:#cfd3d8;margin:6px 2px"></span>` + [["all", "所有時段"], ...slots.map((s) => [s, `${N.SLOT_ICON[s] || ""} ${s}`])].map(([k, l]) => `<button class="pill${slot === k ? " on" : ""}" data-slot="${k}">${l}</button>`).join("");
+    layer.clearLayers();
+    list.filter((o) => o.lat).forEach((o) => L.marker([o.lat, o.lng], { zIndexOffset: o.role === "pick" ? 400 : 0, icon: L.divIcon({ className: "", iconSize: [14, 14], iconAnchor: [7, 7], html: `<div class="dot ${o.role}" data-m="${o.id}" style="background:${COLOR[o.city]}"></div>` }) }).addTo(layer)
+      .on("click", () => { const el = document.querySelector(`.tile[data-id="${o.id}"]`); if (el) { el.scrollIntoView({ behavior: "smooth", block: "center" }); hl(o.id); } }));
+    if (fit !== false) { const pts = list.filter((o) => o.lat).map((o) => [o.lat, o.lng]); if (pts.length) map.fitBounds(L.latLngBounds(pts), { padding: [30, 30], paddingBottomRight: [30, 54], maxZoom: 15 }); }
+    const groups = (city === "all" ? cities : [city]).map((c) => [c, list.filter((o) => o.city === c)]).filter(([, l]) => l.length);
+    const loose = list.filter((o) => !o.lat);
+    const lbl = { pick: "首選", plan: "安排", backup: "備案", cand: "候選" };
+    const tile = (o) => `<button class="tile${o.photo ? "" : " nophoto"}" data-id="${o.id}" ${o.photo ? `style="background-image:url('${o.photo}');background-size:cover;background-position:center"` : ""}>
+      ${o.photo ? "" : `<span style="right:14px;top:46px">${o.ico}</span>`}<span class="d">D${o.day}<small>${esc(o.slot)}</small></span><span class="r ${o.role}">${lbl[o.role]}</span>
+      <span class="cap"><b>${esc(o.name)}</b><small>${esc([o.dish, o.area].filter(Boolean).join(" · "))}</small></span></button>`;
+    document.getElementById("list").innerHTML = groups.length || loose.length ? groups.map(([c, l]) => `<section class="grp"><h3><i style="background:${COLOR[c]}"></i>${c}<small>${l.length} 間</small></h3><div class="grid">${l.map(tile).join("")}</div></section>`).join("")
+      + (loose.length ? `<section class="grp"><h3><i style="background:#bbb"></i>沒有地點<small>${loose.length}</small></h3><div class="grid">${loose.map(tile).join("")}</div></section>` : "")
+      : `<div class="empty">沒有符合的餐廳</div>`;
+    document.querySelectorAll("[data-city]").forEach((b) => b.onclick = () => { city = b.dataset.city; render(); });
+    document.querySelectorAll("[data-role]").forEach((b) => b.onclick = () => { role = b.dataset.role; render(); });
+    document.querySelectorAll("[data-slot]").forEach((b) => b.onclick = () => { slot = b.dataset.slot; render(); });
+    document.querySelectorAll(".tile").forEach((b) => b.onclick = () => { const o = N.options.find((x) => x.id === b.dataset.id); hl(o.id); if (o.lat) { map.flyTo([o.lat, o.lng], 15, { duration: .6 }); document.querySelector(".mapcard").scrollIntoView({ behavior: "smooth", block: "start" }); } });
+  }
+  function hl(id) {
+    document.querySelectorAll(".tile").forEach((x) => x.classList.toggle("on", x.dataset.id === id));
+    document.querySelectorAll("[data-m]").forEach((x) => x.classList.toggle("on", x.dataset.m === id));
+  }
+  render();
+});
+</script>
+</body>
+</html>

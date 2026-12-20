@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Mock A · 雜誌寫真</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="../vendor/leaflet/leaflet.css" />
+    <link rel="stylesheet" href="mock.css" />
+  </head>
+  <body class="framed">
+    <div class="phone theme-a">
+      <a class="back" href="index.html">‹</a>
+      <header class="top">
+        <img class="avatar" src="../assets/places/aoyagicho.jpg" alt="" />
+        <h1>DISCOVER</h1>
+        <div class="search">⌕</div>
+      </header>
+      <div class="days" id="days"></div>
+      <div class="modes">
+        <button type="button" data-mode="photo">照片</button>
+        <button type="button" data-mode="timeline">時間軸</button>
+        <button type="button" data-mode="map">地圖</button>
+        <button class="food" id="food" type="button">只看美食</button>
+      </div>
+      <div id="view"></div>
+      <nav class="tabbar">
+        <button class="is-active" type="button">探索</button>
+        <button type="button" data-jump="map">地圖</button>
+        <button type="button" data-jump="food">美食</button>
+        <button type="button">我的</button>
+      </nav>
+    </div>
+    <script src="../vendor/leaflet/leaflet.js"></script>
+    <script src="../js/data.js"></script>
+    <script src="mock.js"></script>
+    <script>
+      const mock = window.MOCK;
+      let map;
+      function render() {
+        document.getElementById("days").innerHTML = mock.dayChips(mock.state.day);
+        document.querySelectorAll("[data-mode]").forEach((btn) => btn.classList.toggle("is-active", btn.dataset.mode === mock.state.mode));
+        document.getElementById("food").classList.toggle("is-active", mock.state.foodOnly);
+        const items = mock.visibleStops();
+        const view = document.getElementById("view");
+        if (map) { map.remove(); map = null; }
+        if (!items.length) {
+          view.innerHTML = '<div class="cards"><p>這一天沒有美食行程。</p></div>';
+          return;
+        }
+        if (mock.state.mode === "timeline") {
+          view.innerHTML = '<div class="cards">' + items.map(({ stop }) => {
+            const info = mock.placeInfo(stop.place);
+            return `<button class="row" type="button"><img src="${mock.photoUrl(info.photo)}" alt=""><div><small>${stop.time}</small><h3>${stop.place}</h3><p>${info.blurb}</p></div></button>`;
+          }).join("") + "</div>";
+          return;
+        }
+        if (mock.state.mode === "map") {
+          view.innerHTML = '<div class="map" id="map"></div><div class="cards">' + items.map(({ stop }, i) => `<p>${i + 1}. ${stop.time} ${stop.place}</p>`).join("") + "</div>";
+          map = mock.drawMap(document.getElementById("map"), items);
+          return;
+        }
+        view.innerHTML = '<div class="cards">' + items.map(({ stop }) => {
+          const info = mock.placeInfo(stop.place);
+          return `<button class="card" type="button" style="background-image:url('${mock.photoUrl(info.photo)}')"><span class="pill">${info.label}</span><span class="heart">♡</span><div class="copy"><h3>${stop.place}</h3><p>${stop.time} · ${info.blurb}</p></div></button>`;
+        }).join("") + "</div>";
+      }
+      document.body.addEventListener("click", (event) => {
+        const day = event.target.closest("[data-day]");
+        const mode = event.target.closest("[data-mode]");
+        const jump = event.target.closest("[data-jump]");
+        if (day) mock.state.day = Number(day.dataset.day);
+        if (mode) mock.state.mode = mode.dataset.mode;
+        if (event.target.id === "food" || (jump && jump.dataset.jump === "food")) mock.state.foodOnly = jump ? true : !mock.state.foodOnly;
+        if (jump && jump.dataset.jump === "map") mock.state.mode = "map";
+        if (day || mode || jump || event.target.id === "food") render();
+      });
+      render();
+    </script>
+  </body>
+</html>

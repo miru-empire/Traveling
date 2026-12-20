@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<base href="../" />
+<title>Trip Notes A · 票夾 Wallet</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="mocks/nf.css" />
+<style>
+  .count { text-align: right; }
+  .count b { display: block; font-family: var(--display); font-size: 40px; line-height: .9; font-weight: 400; }
+  .count small { font-size: 11px; color: var(--mute); font-weight: 600; }
+  .todo { display: flex; gap: 8px; margin: 16px 0 18px; }
+  .todo div { flex: 1; background: var(--card); border-radius: 18px; padding: 10px 12px; }
+  .todo b { font-family: var(--display); font-weight: 400; font-size: 28px; line-height: 1; }
+  .todo b.warn { color: #c2560c; }
+  .todo small { display: block; font-size: 11px; color: var(--mute); font-weight: 600; }
+  .wallet { position: relative; }
+  .pass { position: relative; display: block; width: 100%; text-align: left; border-radius: 22px; overflow: hidden; background: var(--card); box-shadow: 0 -6px 18px -10px rgba(0,0,0,.35), 0 10px 22px -16px rgba(0,0,0,.4); transition: margin .3s; animation: rise .4s both; animation-delay: var(--d); }
+  .pass + .pass { margin-top: -16px; }
+  .pass.open + .pass { margin-top: 12px; }
+  .pass.open { margin-bottom: 0; }
+  .phead { position: relative; display: flex; align-items: center; gap: 10px; padding: 14px 16px 26px; min-height: 84px; color: var(--c-ink, var(--ink)); background: var(--c, var(--card)) center/cover; }
+  .phead.img { color: #fff; }
+  .phead.img::before { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(0,0,0,.6), rgba(0,0,0,.15)); }
+  .phead > * { position: relative; }
+  .pico { width: 38px; height: 38px; border-radius: 12px; background: rgba(255,255,255,.55); display: grid; place-items: center; font-size: 18px; flex: 0 0 auto; }
+  .phead.img .pico { background: rgba(255,255,255,.22); backdrop-filter: blur(6px); }
+  .ptx { flex: 1; min-width: 0; }
+  .ptx small { display: block; font-size: 10.5px; letter-spacing: 2px; font-weight: 700; opacity: .75; }
+  .ptx b { display: block; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pmeta { text-align: right; font-family: var(--display); font-size: 24px; line-height: 1; }
+  .pmeta small { display: block; font-family: var(--sans); font-size: 10.5px; font-weight: 600; opacity: .75; }
+  .pbody { display: none; padding: 4px 16px 18px; }
+  .pass.open .pbody { display: block; animation: rise .3s both; }
+  .route { display: flex; align-items: center; margin: 10px 0 14px; }
+  .route > div { min-width: 80px; } .route > div:last-child { text-align: right; }
+  .route b { display: block; font-family: var(--display); font-size: 46px; font-weight: 400; line-height: 1; }
+  .route small { font-size: 11.5px; color: var(--mute); }
+  .plane { flex: 1; display: flex; align-items: center; gap: 6px; padding: 0 8px; color: var(--mute); }
+  .plane i { flex: 1; border-top: 1.5px dashed #cfd3d8; }
+  .stub { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; border-top: 1.5px dashed #cfd3d8; padding-top: 12px; }
+  .stub small, .kv dt { font-size: 11px; color: var(--mute); }
+  .stub b { display: block; font-size: 14px; }
+  .kv { display: grid; grid-template-columns: auto 1fr; gap: 8px 14px; margin: 12px 0 0; font-size: 13px; }
+  .kv dt { font-size: 12.5px; } .kv dd { margin: 0; text-align: right; }
+  .dates { display: flex; gap: 10px; align-items: center; background: var(--bg); border-radius: 14px; padding: 10px 14px; }
+  .dates div { flex: 1; } .dates small { display: block; font-size: 11px; color: var(--mute); }
+  .dates b { font-family: var(--display); font-weight: 400; font-size: 26px; line-height: 1.05; }
+  .note { font-size: 12.5px; color: var(--mute); line-height: 1.5; margin: 12px 0 0; }
+  .rday { font-size: 11.5px; font-weight: 700; color: var(--mute); margin: 12px 0 6px; }
+  .rr { display: flex; align-items: center; gap: 10px; padding: 6px 0; }
+  .rr .ph { flex: 0 0 40px; height: 40px; border-radius: 11px; }
+  .rr div { flex: 1; min-width: 0; } .rr b { display: block; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rr small { font-size: 11px; color: var(--mute); }
+  .pk h5 { margin: 12px 0 6px; font-size: 12.5px; }
+  .pk span { display: inline-block; margin: 0 4px 6px 0; padding: 6px 10px; border-radius: 99px; background: var(--bg); font-size: 12.5px; }
+  .hint { text-align: center; font-size: 11.5px; color: var(--mute); margin: 16px 0 0; }
+</style>
+</head>
+<body>
+<div class="phone"><div class="scroll"><div class="pad" id="root"></div></div><div id="bar"></div></div>
+<script src="js/data.js"></script>
+<script src="mocks/nf.js"></script>
+<script>
+NF.ready.then((N) => {
+  const { TRIP, esc, val, place, dayOf, badge, memo } = N;
+  const days = Math.ceil((new Date(TRIP.startDate.replace(/\//g, "-")) - new Date()) / 864e5);
+  const res = memo("reservations"), todo = res.filter((r) => r.status === "todo").length;
+  const missing = [...memo("flights").map((f) => f.bookingRef), ...memo("hotels").map((h) => h.bookingRef), ...memo("charters").map((c) => c.bookingRef)].filter((x) => !x).length;
+  const code = (s) => ((s || "").match(/\b[A-Z]{3}\b/) || ["—"])[0];
+  const passes = [];
+  memo("flights").forEach((f) => passes.push({ c: "#e9b9b0", ink: "#5a2f28", ico: "✈", k: `BOARDING · ${f.direction}`, t: `${code(f.from)} → ${code(f.to)}`, m: f.date.slice(5), ms: f.flightNo || "航班未填",
+    body: `<div class="route"><div><b>${code(f.from)}</b><small>${esc((f.from || "").replace(/\b[A-Z]{3}\b/, "")) || "出發地"}<br/>${val(f.departure)}</small></div><div class="plane"><i></i>✈<i></i></div><div><b>${code(f.to)}</b><small>${esc((f.to || "").replace(/\b[A-Z]{3}\b/, "")) || "目的地"}<br/>${val(f.arrival)}</small></div></div>
+      <div class="stub"><div><small>訂位代號</small><b>${val(f.bookingRef)}</b></div><div><small>座位</small><b>${val(f.seat)}</b></div><div><small>行李</small><b>${val(f.baggage)}</b></div></div>${f.note ? `<p class="note">${esc(f.note)}</p>` : ""}` }));
+  memo("hotels").forEach((h) => passes.push({ img: place(h.name).photo, ico: "🛏", k: "HOTEL", t: h.name, m: `${N.nights(h)}晚`, ms: `${h.checkIn.slice(5)} – ${h.checkOut.slice(5)}`,
+    body: `<div class="dates" style="margin-top:12px"><div><small>入住</small><b>${h.checkIn.slice(5)}</b></div>→<div><small>退房</small><b>${h.checkOut.slice(5)}</b></div></div>
+      <dl class="kv"><dt>訂房編號</dt><dd>${val(h.bookingRef)}</dd><dt>平台</dt><dd>${val(h.platform)}</dd><dt>房型</dt><dd>${val(h.roomType)}</dd><dt>電話</dt><dd>${val(h.phone)}</dd><dt>地址</dt><dd>${val(h.address)}</dd></dl>` }));
+  memo("charters").forEach((c) => passes.push({ c: "#c9d8e6", ink: "#23384d", ico: "🚐", k: "CHARTER", t: c.company || c.title || "包車", m: (c.days || []).length ? (c.days.map((d) => "D" + d).join(" ")) : "—", ms: c.pickupTime ? c.pickupTime + " 接" : "時間未定",
+    body: `<dl class="kv"><dt>司機</dt><dd>${val(c.driver)}</dd><dt>電話</dt><dd>${val(c.phone)}</dd><dt>LINE</dt><dd>${val(c.line)}</dd><dt>車型</dt><dd>${val(c.vehicle)}</dd><dt>上車</dt><dd>${val(c.pickupPlace)}</dd><dt>下車</dt><dd>${val(c.dropoffPlace)}</dd><dt>費用</dt><dd>${val(c.price)}</dd></dl>` }));
+  const byDay = [...new Set(res.map((r) => r.day))];
+  passes.push({ c: "#f0c59a", ink: "#4a2a0b", ico: "📌", k: "RESERVATIONS", t: "預約清單", m: `${res.length - todo}/${res.length}`, ms: `${todo} 項未預約`,
+    body: byDay.map((n) => `<div class="rday">D${n} · ${dayOf(n).date.slice(5)} 週${dayOf(n).weekday}</div>${res.filter((r) => r.day === n).map((r) => `<div class="rr"><span class="ph" style="background-image:url('${place(r.place).photo}')"></span><div><b>${esc(r.place)}</b><small>${esc(r.type)} · ${esc(r.time)}</small></div>${badge(r)}</div>`).join("")}`).join("") });
+  const pk = memo("packing");
+  passes.push({ c: "#121212", ink: "#fff", ico: "🧳", k: "PACKING", t: "必帶物品", m: pk.reduce((n, g) => n + g.items.length, 0), ms: `${pk.length} 類`,
+    body: pk.map((g) => `<div class="pk"><h5>${esc(g.category)}</h5>${g.items.map((i) => `<span>${esc(i)}</span>`).join("")}</div>`).join("") });
+
+  document.getElementById("root").innerHTML = `
+    <div class="hrow"><div><div class="kicker">TRIP NOTES</div><h1 class="big">WALLET</h1></div>
+      <div class="count"><b>${days > 0 ? days : 0}</b><small>天後出發 · ${TRIP.startDate.slice(5)}</small></div></div>
+    <div class="todo"><div><b class="warn">${todo}</b><small>未預約</small></div><div><b>${missing}</b><small>訂位編號待補</small></div><div><b>${memo("hotels").length}</b><small>間住宿</small></div></div>
+    <div class="wallet">${passes.map((p, i) => `<button class="pass${i === 0 ? " open" : ""}" style="--d:${i * 50}ms">
+      <div class="phead${p.img ? " img" : ""}" style="${p.img ? `background-image:url('${p.img}')` : `--c:${p.c};--c-ink:${p.ink}`}">
+        <span class="pico">${p.ico}</span><span class="ptx"><small>${p.k}</small><b>${esc(p.t)}</b></span><span class="pmeta">${p.m}<small>${esc(p.ms)}</small></span></div>
+      <div class="pbody">${p.body}</div></button>`).join("")}</div>
+    <p class="hint">點任一張票卡展開；內容全部來自 data/memo.json</p>`;
+  document.getElementById("bar").innerHTML = N.tabbar("memo");
+  document.querySelectorAll(".pass").forEach((p) => p.onclick = () => {
+    const was = p.classList.contains("open");
+    document.querySelectorAll(".pass").forEach((x) => x.classList.remove("open"));
+    if (!was) p.classList.add("open");
+  });
+});
+</script>
+</body>
+</html>

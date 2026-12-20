@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>旅圖 · 三組 UI Mock 比較</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Noto+Sans+TC:wght@400;700&display=swap" rel="stylesheet" />
+<style>
+  body { margin: 0; background: #dfe3e8; font-family: "Inter", "Noto Sans TC", sans-serif; color: #111; }
+  header { padding: 32px 40px 8px; }
+  header h1 { margin: 0; font-size: 26px; }
+  header p { margin: 6px 0 0; color: #5d636b; font-size: 14px; }
+  .grid { display: flex; gap: 40px; flex-wrap: wrap; justify-content: center; padding: 28px 24px 60px; }
+  figure { margin: 0; width: 390px; }
+  .phone { width: 390px; height: 844px; border-radius: 56px; padding: 12px; background: #111; box-shadow: 0 30px 60px -30px rgba(0,0,0,.6), inset 0 0 0 2px #333; }
+  .phone iframe { width: 100%; height: 100%; border: 0; border-radius: 44px; background: #fff; }
+  figcaption { margin-top: 16px; }
+  figcaption b { font-size: 17px; }
+  figcaption a { font-size: 12px; margin-left: 8px; color: #555; }
+  figcaption p { margin: 6px 0 0; font-size: 13px; color: #555; line-height: 1.6; }
+</style>
+</head>
+<body>
+<header>
+  <h1>旅圖 · 三組 UI Mock</h1>
+  <p>都用北海道10日的真實行程與照片。每個手機框都能直接操作：切換天數、瀏覽模式、地圖路線、美食篩選。</p>
+</header>
+<div class="grid">
+  <figure>
+    <div class="phone"><iframe src="a-discover.html" title="Mock A"></iframe></div>
+    <figcaption><b>A · Discover（淺色）</b><a href="a-discover.html#skip" target="_blank">全螢幕開啟 ↗</a>
+      <p>參考圖一：窄體大標題、圓角照片卡、粉色標籤。底部浮動玻璃導覽列就是模式切換：<b>照片／時間軸／地圖／美食</b>。每天可開「只看美食」，美食頁按天列出全部餐廳。</p></figcaption>
+  </figure>
+  <figure>
+    <div class="phone"><iframe src="b-noir.html" title="Mock B"></iframe></div>
+    <figcaption><b>B · Noir（深色襯線）</b><a href="b-noir.html#skip" target="_blank">全螢幕開啟 ↗</a>
+      <p>參考圖二：深色底、襯線字、分類膠囊。天數是照片小卡，模式：<b>輪播／清單／地圖（照片圖釘）</b>。點景點進詳情頁，附小地圖、下一站與導航按鈕。膠囊中的「美食」就是篩選。</p></figcaption>
+  </figure>
+  <figure>
+    <div class="phone"><iframe src="c-story.html" title="Mock C"></iframe></div>
+    <figcaption><b>C · Story（沉浸式）</b><a href="c-story.html" target="_blank">全螢幕開啟 ↗</a>
+      <p>全螢幕照片故事，點左右或滑動換站，最後一站自動接下一天。模式：<b>故事／拼貼／路線（上地圖、下清單）</b>。右上「美食」一鍵只留餐廳，沒有美食的日子會變淡。</p></figcaption>
+  </figure>
+</div>
+</body>
+</html>

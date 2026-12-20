@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mock 02 · Cover Story</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../vendor/leaflet/leaflet.css" />
+    <style>
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: #101418;
+        color: #fff;
+        font-family: "Noto Sans TC", sans-serif;
+      }
+      .phone {
+        width: min(430px, 100%);
+        min-height: 100vh;
+        margin: 0 auto;
+        position: relative;
+        overflow: hidden;
+        background: #111;
+      }
+      .cover {
+        position: relative;
+        min-height: 100vh;
+        background: center / cover no-repeat;
+      }
+      .cover::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(180deg, rgba(0, 0, 0, 0.18), rgba(0, 0, 0, 0.78));
+      }
+      .copy {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        min-height: 100vh;
+        padding: 28px 22px 120px;
+      }
+      .kicker {
+        margin: 0;
+        letter-spacing: 0.18em;
+        font-size: 12px;
+      }
+      h1 {
+        margin: 8px 0 0;
+        font-family: "Bebas Neue", sans-serif;
+        font-size: 78px;
+        line-height: 0.84;
+        letter-spacing: 0.03em;
+      }
+      .sub {
+        margin: 10px 0 0;
+        font-family: "Noto Serif TC", serif;
+        font-size: 24px;
+      }
+      .copy p { color: rgba(255, 255, 255, 0.86); line-height: 1.6; }
+      .cta {
+        margin-top: 18px;
+        width: fit-content;
+        padding: 14px 22px;
+        border: 0;
+        border-radius: 999px;
+        background: #fff;
+        color: #111;
+        font-weight: 800;
+        cursor: pointer;
+      }
+      .nav {
+        position: absolute;
+        z-index: 2;
+        top: 22px;
+        right: 18px;
+        display: flex;
+        gap: 8px;
+      }
+      .nav button,
+      .sheet-nav button {
+        border: 0;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.92);
+        color: #111;
+        font-weight: 800;
+        cursor: pointer;
+      }
+      .nav button { width: 42px; height: 42px; }
+      .sheet {
+        position: absolute;
+        inset: auto 0 0;
+        z-index: 3;
+        max-height: 78%;
+        overflow: auto;
+        padding: 18px 16px 28px;
+        border-radius: 28px 28px 0 0;
+        background: #f4f7f9;
+        color: #121212;
+      }
+      .sheet[hidden] { display: none; }
+      .sheet-nav {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 12px;
+        flex-wrap: wrap;
+      }
+      .sheet-nav button { padding: 8px 12px; background: #fff; }
+      .sheet-nav button.is-on { background: #111; color: #fff; }
+      .stop {
+        display: grid;
+        grid-template-columns: 76px 1fr;
+        gap: 10px;
+        margin-bottom: 10px;
+        padding: 8px;
+        border-radius: 18px;
+        background: #fff;
+      }
+      .stop img {
+        width: 76px;
+        height: 76px;
+        object-fit: cover;
+        border-radius: 14px;
+      }
+      #map { height: 280px; border-radius: 20px; }
+      .empty {
+        padding: 18px;
+        border-radius: 16px;
+        background: #fff;
+        color: #66707a;
+      }
+      .back {
+        position: fixed;
+        top: 16px;
+        left: 16px;
+        z-index: 20;
+        padding: 8px 12px;
+        border-radius: 999px;
+        background: #fff;
+        color: #111;
+        text-decoration: none;
+        font-weight: 700;
+      }
+      @media (min-width: 768px) {
+        body { padding: 24px 0; }
+        .phone {
+          height: calc(100vh - 48px);
+          min-height: 0;
+          border: 10px solid #111;
+          border-radius: 42px;
+        }
+        .cover,
+        .copy { min-height: calc(100vh - 68px); }
+      }
+    </style>
+  </head>
+  <body>
+    <a class="back" href="index.html">三組 Mock</a>
+    <div class="phone">
+      <section class="cover" id="cover">
+        <div class="nav">
+          <button type="button" id="prev">‹</button>
+          <button type="button" id="next">›</button>
+        </div>
+        <div class="copy">
+          <p class="kicker" id="kicker">DAY 02</p>
+          <h1 id="title">DAY 02</h1>
+          <p class="sub" id="subtitle">函館港町與夜景</p>
+          <p id="blurb"></p>
+          <button class="cta" id="open" type="button">打開這一天</button>
+        </div>
+      </section>
+      <section class="sheet" id="sheet" hidden>
+        <div class="sheet-nav">
+          <button class="is-on" data-view="stops" type="button">停留點</button>
+          <button data-view="map" type="button">地圖</button>
+          <button data-view="food" type="button">美食</button>
+          <button id="close" type="button">關閉</button>
+        </div>
+        <div id="panel"></div>
+      </section>
+    </div>
+    <script src="../vendor/leaflet/leaflet.js"></script>
+    <script src="../js/data.js"></script>
+    <script>
+      const trip = TRAVEL_APP.trips[0];
+      const state = { day: 2, view: "stops", map: null };
+      const covers = {
+        1: "hakodate-airport.jpg",
+        2: "mt-hakodate.jpg",
+        3: "lake-toya.jpg",
+        4: "windsor-toya.jpg",
+        5: "oyunuma-lookout.jpg",
+        6: "odori-park.jpg",
+        7: "aurora-icebreaker.jpg",
+        8: "blue-pond.jpg",
+        9: "otaru-canal.jpg",
+        10: "new-chitose.jpg"
+      };
+
+      function day() {
+        return trip.days.find((item) => item.day === state.day);
+      }
+      function info(name) {
+        return TRAVEL_APP.places[name];
+      }
+      function visible() {
+        return day().stops.filter((stop) => state.view !== "food" || info(stop.place).kind === "food");
+      }
+
+      function destroyMap() {
+        if (state.map) {
+          state.map.remove();
+          state.map = null;
+        }
+      }
+
+      function drawMap(items) {
+        destroyMap();
+        const el = document.getElementById("map");
+        if (!el || !items.length) return;
+        const map = L.map(el, { zoomControl: false });
+        L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 18 }).addTo(map);
+        const points = items.map((stop, order) => {
+          const place = info(stop.place);
+          L.marker([place.lat, place.lng], {
+            icon: L.divIcon({
+              className: "",
+              html:
+                '<div style="width:26px;height:26px;border-radius:50%;background:#111;color:#fff;display:grid;place-items:center;font-weight:800">' +
+                (order + 1) +
+                "</div>"
+            })
+          }).addTo(map);
+          return [place.lat, place.lng];
+        });
+        if (points.length > 1) L.polyline(points, { color: "#111", weight: 4 }).addTo(map);
+        map.fitBounds(points, { padding: [24, 24], maxZoom: 13 });
+        state.map = map;
+        setTimeout(() => map.invalidateSize(), 60);
+      }
+
+      function renderCover() {
+        const current = day();
+        document.getElementById("cover").style.backgroundImage =
+          "url('../assets/places/" + covers[current.day] + "')";
+        document.getElementById("kicker").textContent =
+          "DAY " + String(current.day).padStart(2, "0") + " · " + current.date;
+        document.getElementById("title").textContent = "DAY " + String(current.day).padStart(2, "0");
+        document.getElementById("subtitle").textContent = current.title;
+        document.getElementById("blurb").textContent =
+          current.stops.length +
+          " 個停留點，從 " +
+          current.stops[0].place +
+          " 走到 " +
+          current.stops[current.stops.length - 1].place +
+          "。";
+      }
+
+      function renderSheet() {
+        document.querySelectorAll("[data-view]").forEach((btn) => {
+          btn.classList.toggle("is-on", btn.dataset.view === state.view);
+        });
+        const items = visible();
+        const panel = document.getElementById("panel");
+        destroyMap();
+        if (!items.length) {
+          panel.innerHTML = '<div class="empty">這一天沒有美食行程，可改看其他天。</div>';
+          return;
+        }
+        if (state.view === "map") {
+          panel.innerHTML = '<div id="map"></div>';
+          drawMap(items);
+          return;
+        }
+        panel.innerHTML = items
+          .map((stop, index) => {
+            const place = info(stop.place);
+            return (
+              '<div class="stop"><img src="../' +
+              place.photo +
+              '" alt=""><div><b>' +
+              String(index + 1).padStart(2, "0") +
+              " · " +
+              stop.time +
+              "</b><div>" +
+              stop.place +
+              "</div><small>" +
+              place.label +
+              " · " +
+              place.blurb +
+              "</small></div></div>"
+            );
+          })
+          .join("");
+      }
+
+      document.getElementById("prev").onclick = () => {
+        state.day = state.day === 1 ? 10 : state.day - 1;
+        renderCover();
+        if (!document.getElementById("sheet").hidden) renderSheet();
+      };
+      document.getElementById("next").onclick = () => {
+        state.day = state.day === 10 ? 1 : state.day + 1;
+        renderCover();
+        if (!document.getElementById("sheet").hidden) renderSheet();
+      };
+      document.getElementById("open").onclick = () => {
+        document.getElementById("sheet").hidden = false;
+        state.view = "stops";
+        renderSheet();
+      };
+      document.getElementById("close").onclick = () => {
+        document.getElementById("sheet").hidden = true;
+        destroyMap();
+      };
+      document.querySelector(".sheet-nav").addEventListener("click", (event) => {
+        const btn = event.target.closest("[data-view]");
+        if (!btn) return;
+        state.view = btn.dataset.view;
+        renderSheet();
+      });
+      renderCover();
+    </script>
+  </body>
+</html>

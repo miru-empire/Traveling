@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1" />
+<title>Mock C · Story Journal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="../vendor/leaflet/leaflet.css" />
+<style>
+  :root {
+    --ink: #111;
+    --paper: #f4f1ea;
+    --mute: #8a857c;
+    --food: #ff8a5c;
+    --glass: rgba(20,20,20,.42);
+    --sans: "Inter", "Noto Sans TC", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; background: #0d0d0d; font-family: var(--sans); color: var(--ink); }
+  button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+  .app { position: relative; max-width: 430px; height: 100dvh; margin: 0 auto; overflow: hidden; background: #000; }
+
+  /* ---------- Top controls (float over everything) ---------- */
+  .top { position: absolute; z-index: 30; top: 0; left: 0; right: 0; padding: 12px 14px 0; display: flex; flex-direction: column; gap: 10px; pointer-events: none; }
+  .top > * { pointer-events: auto; }
+  .bar { display: flex; align-items: center; gap: 8px; }
+  .modes { display: flex; padding: 4px; border-radius: 99px; background: var(--glass); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); color: #fff; }
+  .modes button { height: 34px; padding: 0 13px; border-radius: 99px; font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; gap: 5px; opacity: .8; }
+  .modes button.on { background: #fff; color: #111; opacity: 1; }
+  .foodbtn { margin-left: auto; height: 42px; padding: 0 14px; border-radius: 99px; background: var(--glass); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); color: #fff; font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
+  .foodbtn.on { background: var(--food); color: #2b1207; }
+  .app.light .modes, .app.light .foodbtn:not(.on) { background: rgba(255,255,255,.75); color: #111; border: 1px solid #e2ddd3; }
+  .app.light .modes button.on { background: #111; color: #fff; }
+
+  /* ---------- Story mode ---------- */
+  .story { position: absolute; inset: 0; color: #fff; }
+  .story .ph { position: absolute; inset: 0; background: center/cover; transform: scale(1.06); animation: kb 7s ease-out forwards; }
+  .story .ph::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.45) 0%, rgba(0,0,0,0) 22%, rgba(0,0,0,0) 45%, rgba(0,0,0,.85) 100%); }
+  @keyframes kb { to { transform: scale(1); } }
+  .prog { position: absolute; z-index: 31; top: 66px; left: 14px; right: 14px; display: flex; gap: 4px; }
+  .prog i { flex: 1; height: 3px; border-radius: 3px; background: rgba(255,255,255,.3); overflow: hidden; }
+  .prog i.done { background: #fff; }
+  .prog i.food.done { background: var(--food); }
+  .tapzone { position: absolute; z-index: 5; top: 90px; bottom: 260px; width: 40%; }
+  .tapzone.l { left: 0; } .tapzone.r { right: 0; }
+  .scap { position: absolute; z-index: 6; left: 20px; right: 20px; bottom: 150px; }
+  .scap .meta { display: flex; gap: 8px; align-items: center; font-size: 12.5px; font-weight: 600; margin-bottom: 10px; }
+  .pill { padding: 5px 11px; border-radius: 99px; background: rgba(255,255,255,.18); backdrop-filter: blur(10px); }
+  .pill.food { background: var(--food); color: #2b1207; }
+  .scap h1 { margin: 0; font-family: "Anton", "Noto Sans TC", sans-serif; font-weight: 400; font-size: 46px; line-height: 1.02; letter-spacing: .3px; text-transform: uppercase; text-shadow: 0 4px 24px rgba(0,0,0,.35); }
+  .scap h1.zh { font-family: "Noto Sans TC"; font-weight: 900; font-size: 38px; letter-spacing: -.5px; }
+  .scap p { margin: 10px 0 0; font-size: 14px; line-height: 1.55; opacity: .9; max-width: 330px; }
+  .scap .legrow { margin-top: 12px; display: flex; gap: 14px; font-size: 12px; opacity: .8; }
+  .scount { position: absolute; z-index: 6; right: 20px; top: 84px; font-family: "Anton"; font-size: 15px; letter-spacing: 1px; opacity: .85; }
+
+  /* ---------- Day dock (bottom, shared) ---------- */
+  .dock { position: absolute; z-index: 30; left: 0; right: 0; bottom: 0; padding: 12px 0 22px; }
+  .dock .lbl { display: flex; justify-content: space-between; padding: 0 18px 8px; font-size: 12px; font-weight: 600; color: #fff; opacity: .85; }
+  .app.light .dock { background: linear-gradient(180deg, rgba(244,241,234,0), var(--paper) 30%); }
+  .app.light .dock .lbl { color: var(--ink); }
+  .drow { display: flex; gap: 8px; overflow-x: auto; padding: 0 14px; scrollbar-width: none; }
+  .drow::-webkit-scrollbar { display: none; }
+  .dt { flex: 0 0 62px; height: 78px; border-radius: 16px; background: center/cover; position: relative; overflow: hidden; color: #fff; text-align: left; padding: 7px; display: flex; flex-direction: column; justify-content: flex-end; border: 2px solid transparent; transition: transform .2s; }
+  .dt::before { content: ""; position: absolute; inset: 0; background: rgba(0,0,0,.38); }
+  .dt > * { position: relative; }
+  .dt b { font-family: "Anton"; font-size: 20px; font-weight: 400; line-height: 1; }
+  .dt span { font-size: 10px; opacity: .9; }
+  .dt.on { border-color: #fff; transform: translateY(-4px); }
+  .app.light .dt.on { border-color: #111; }
+  .dt.off { opacity: .35; }
+  .dt em { position: absolute; top: 5px; right: 5px; font-style: normal; font-size: 9.5px; font-weight: 700; background: var(--food); color: #2b1207; border-radius: 8px; padding: 0 5px; }
+
+  /* ---------- Collage mode ---------- */
+  .paper { position: absolute; inset: 0; background: var(--paper); overflow-y: auto; padding: 72px 14px 150px; scrollbar-width: none; }
+  .paper::-webkit-scrollbar { display: none; }
+  .dayhero { padding: 8px 4px 16px; }
+  .dayhero small { font-size: 12px; font-weight: 700; letter-spacing: 2px; color: var(--mute); }
+  .dayhero h2 { margin: 2px 0 0; font-family: "Anton", "Noto Sans TC"; font-weight: 400; font-size: 54px; line-height: .95; text-transform: uppercase; }
+  .dayhero h3 { margin: 6px 0 0; font-size: 20px; font-weight: 900; }
+  .masonry { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: start; }
+  .masonry .col { display: grid; gap: 10px; }
+  .m { display: block; width: 100%; text-align: left; border-radius: 20px; overflow: hidden; background: #fff; animation: pop .4s both; }
+  .m .ph { background: center/cover; position: relative; }
+  .m .ph i { position: absolute; top: 8px; left: 8px; font-style: normal; font-family: "Anton"; font-size: 13px; color: #fff; background: rgba(0,0,0,.45); border-radius: 8px; padding: 1px 7px; }
+  .m .ph i.food { background: var(--food); color: #2b1207; }
+  .m .tx { padding: 9px 11px 11px; }
+  .m b { display: block; font-size: 13.5px; line-height: 1.3; }
+  .m span { font-size: 11px; color: var(--mute); }
+  @keyframes pop { from { opacity: 0; transform: scale(.96); } }
+
+  /* ---------- Route mode (split) ---------- */
+  .route { position: absolute; inset: 0; background: var(--paper); }
+  .route .lmap { position: absolute; left: 0; right: 0; top: 0; height: 52%; background: #e6e2da; }
+  .rsheet { position: absolute; z-index: 10; left: 0; right: 0; top: 48%; bottom: 0; background: var(--paper); border-radius: 26px 26px 0 0; box-shadow: 0 -10px 30px -12px rgba(0,0,0,.25); overflow-y: auto; padding: 8px 16px 160px; scrollbar-width: none; }
+  .rsheet::-webkit-scrollbar { display: none; }
+  .grab { width: 40px; height: 4px; border-radius: 4px; background: #cfc9bd; margin: 0 auto 12px; }
+  .rsum { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; }
+  .rsum b { font-size: 18px; font-weight: 900; }
+  .rsum span { font-size: 12px; color: var(--mute); }
+  .leg { display: flex; align-items: center; gap: 8px; padding: 4px 0 4px 28px; font-size: 11.5px; color: var(--mute); }
+  .leg::before { content: ""; width: 2px; height: 22px; background: repeating-linear-gradient(180deg, #bdb6a8 0 4px, transparent 4px 8px); margin-right: 6px; }
+  .stop { display: grid; grid-template-columns: 26px 64px 1fr auto; gap: 10px; align-items: center; width: 100%; text-align: left; padding: 6px; border-radius: 18px; transition: background .2s; }
+  .stop.on { background: #fff; box-shadow: 0 6px 18px -10px rgba(0,0,0,.35); }
+  .stop .n { width: 26px; height: 26px; border-radius: 50%; background: #111; color: #fff; font: 700 12px/26px var(--sans); text-align: center; }
+  .stop.food .n { background: var(--food); color: #2b1207; }
+  .stop .ph { width: 64px; height: 64px; border-radius: 14px; background: center/cover; }
+  .stop b { display: block; font-size: 14px; }
+  .stop span { font-size: 11.5px; color: var(--mute); }
+  .stop .t { font-weight: 700; font-size: 13px; text-align: right; }
+  .stop .t small { display: block; font-weight: 500; color: var(--mute); font-size: 10.5px; }
+  .pin { width: 28px; height: 28px; border-radius: 50%; background: #111; color: #fff; font: 700 12px/28px var(--sans); text-align: center; box-shadow: 0 0 0 3px #fff, 0 4px 10px rgba(0,0,0,.3); transition: transform .2s; }
+  .pin.is-food { background: var(--food); color: #2b1207; }
+  .pin-wrap.is-on .pin { transform: scale(1.4); }
+  .navlink { display: block; margin-top: 14px; text-align: center; height: 50px; line-height: 50px; border-radius: 99px; background: #111; color: #fff; font-weight: 600; text-decoration: none; font-size: 14px; }
+
+  .empty { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; color: #fff; background: #1a1a1a; padding: 40px; }
+  .app.light .empty { position: static; background: none; color: var(--mute); padding: 40px 10px; }
+  .empty b { display: block; font-size: 44px; margin-bottom: 8px; }
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <div id="stage"></div>
+
+  <div class="top">
+    <div class="bar">
+      <div class="modes" id="modes">
+        <button data-mode="story" class="on">▶ 故事</button>
+        <button data-mode="collage">▦ 拼貼</button>
+        <button data-mode="route">⌇ 路線</button>
+      </div>
+      <button class="foodbtn" id="foodbtn">🍴 美食</button>
+    </div>
+  </div>
+
+  <div class="dock">
+    <div class="lbl"><span id="dockL"></span><span id="dockR"></span></div>
+    <div class="drow" id="drow"></div>
+  </div>
+</div>
+
+<script src="../vendor/leaflet/leaflet.js"></script>
+<script src="../js/data.js"></script>
+<script src="common.js"></script>
+<script>
+(function () {
+  const M = window.MOCK, T = M.trip, esc = M.esc;
+  const S = { day: 1, mode: "story", food: false, idx: 0, list: [], map: null, timer: null };
+  const $ = (id) => document.getElementById(id);
+  const isLatin = (s) => /^[\x00-\x7F()（）]+$/.test(s);
+
+  function renderDock() {
+    $("drow").innerHTML = T.days.map((d) => {
+      const f = M.foodCount(d.day);
+      const off = S.food && !f;
+      return `<button class="dt${d.day === S.day ? " on" : ""}${off ? " off" : ""}" data-day="${d.day}" style="background-image:url('${M.dayCover(d)}')">
+        ${f ? `<em>🍴${f}</em>` : ""}<b>D${d.day}</b><span>${d.date.slice(5)}</span></button>`;
+    }).join("");
+    const d = T.days.find((x) => x.day === S.day);
+    $("dockL").textContent = `DAY ${d.day} · ${d.title}`;
+    $("dockR").textContent = S.food ? `${S.list.length} 間餐廳` : `${S.list.length} 站`;
+    const on = $("drow").querySelector(".on");
+    if (on) on.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
+  }
+
+  function emptyHtml() {
+    return `<div class="empty"><div><b>🍙</b>這天沒有安排餐廳<br/>有 🍴 標記的日子才有美食站</div></div>`;
+  }
+
+  function story() {
+    clearTimeout(S.timer);
+    const s = S.list[S.idx];
+    if (!s) return emptyHtml();
+    S.timer = setTimeout(() => step(1, true), 6500);
+    return `<div class="story">
+      <div class="ph" style="background-image:url('${s.p.src}')"></div>
+      <div class="prog">${S.list.map((x, i) => `<i class="${i <= S.idx ? "done" : ""}${x.food ? " food" : ""}"></i>`).join("")}</div>
+      <div class="scount">${String(S.idx + 1).padStart(2, "0")} / ${String(S.list.length).padStart(2, "0")}</div>
+      <button class="tapzone l" data-step="-1" aria-label="上一站"></button>
+      <button class="tapzone r" data-step="1" aria-label="下一站"></button>
+      <div class="scap">
+        <div class="meta"><span class="pill${s.food ? " food" : ""}">${M.KIND[s.p.kind].icon} ${esc(s.p.label)}</span><span class="pill">${s.time} · ${M.stay(s.stay)}</span></div>
+        <h1 class="${isLatin(s.place) ? "" : "zh"}">${esc(s.place)}</h1>
+        <p>${esc(s.p.blurb)}</p>
+        <div class="legrow">${s.no > 1 ? `<span>↑ 距上一站 直線 ${M.fmtKm(s.leg)}</span>` : "<span>● 今日出發點</span>"}<span>第 ${s.no} 站</span></div>
+      </div></div>`;
+  }
+
+  function collage() {
+    clearTimeout(S.timer);
+    const d = T.days.find((x) => x.day === S.day);
+    const hs = [190, 240, 160, 220, 200, 260];
+    return `<div class="paper"><div class="dayhero"><small>${d.date} · 週${d.weekday}</small><h2>DAY ${String(d.day).padStart(2, "0")}</h2><h3>${esc(d.title)}</h3></div>
+      ${S.list.length ? `<div class="masonry">${[0, 1].map((c) => `<div class="col">${S.list.map((s, i) => i % 2 !== c ? "" : `
+        <button class="m" data-open="${i}" style="animation-delay:${i * 40}ms"><div class="ph" style="height:${hs[i % hs.length]}px;background-image:url('${s.p.src}')"><i class="${s.food ? "food" : ""}">${s.time}</i></div>
+        <div class="tx"><b>${esc(s.place)}</b><span>${esc(s.p.label)} · ${M.stay(s.stay)}</span></div></button>`).join("")}</div>`).join("")}</div>` : emptyHtml()}</div>`;
+  }
+
+  function route() {
+    clearTimeout(S.timer);
+    if (!S.list.length) return `<div class="route"><div class="rsheet" style="top:70px">${emptyHtml()}</div></div>`;
+    const total = S.list.reduce((n, s) => n + s.leg, 0);
+    return `<div class="route"><div class="lmap" id="lmap"></div>
+      <div class="rsheet"><div class="grab"></div>
+        <div class="rsum"><b>${S.food ? "今日餐廳" : "今日路線"}</b><span>${S.list.length} 站${S.food ? "" : ` · 直線總長 ${M.fmtKm(total)}`}</span></div>
+        ${S.list.map((s, i) => `
+          ${i > 0 && !S.food ? `<div class="leg">直線 ${M.fmtKm(s.leg)}</div>` : ""}
+          <button class="stop${s.food ? " food" : ""}${i === S.idx ? " on" : ""}" data-pick="${i}">
+            <span class="n">${s.no}</span><span class="ph" style="background-image:url('${s.p.src}')"></span>
+            <span><b>${esc(s.place)}</b><span>${esc(s.p.label)} · ${M.stay(s.stay)}</span></span>
+            <span class="t">${s.time}</span></button>`).join("")}
+        <a class="navlink" id="navlink" target="_blank" rel="noopener">導航到選取的地點</a>
+      </div></div>`;
+  }
+
+  function render() {
+    S.list = M.stops(S.day, { foodOnly: S.food });
+    if (S.idx >= S.list.length) S.idx = 0;
+    $("app").classList.toggle("light", S.mode !== "story");
+    document.querySelectorAll("#modes button").forEach((b) => b.classList.toggle("on", b.dataset.mode === S.mode));
+    $("foodbtn").classList.toggle("on", S.food);
+    $("stage").innerHTML = S.mode === "story" ? story() : S.mode === "collage" ? collage() : route();
+    if (S.mode === "route" && S.list.length) {
+      S.map = M.routeMap($("lmap"), S.list, { line: "#111", dash: "1 8", onPick: pick });
+      pick(S.idx, true);
+    }
+    renderDock();
+  }
+
+  function pick(i, quiet) {
+    S.idx = i;
+    document.querySelectorAll(".stop").forEach((el, j) => el.classList.toggle("on", j === i));
+    const s = S.list[i];
+    if (s && $("navlink")) $("navlink").href = M.mapsLink(s.p);
+    if (S.map && !quiet) S.map.focus(i);
+    const el = document.querySelector(`.stop[data-pick="${i}"]`);
+    if (el && !quiet) el.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+
+  function step(dir, auto) {
+    const n = S.idx + dir;
+    if (n >= 0 && n < S.list.length) { S.idx = n; render(); return; }
+    // move across days at the ends
+    const days = T.days.filter((d) => !S.food || M.foodCount(d.day)).map((d) => d.day);
+    const at = days.indexOf(S.day);
+    const nd = days[at + dir];
+    if (nd == null) { if (auto) clearTimeout(S.timer); return; }
+    S.day = nd;
+    S.list = M.stops(S.day, { foodOnly: S.food });
+    S.idx = dir > 0 ? 0 : S.list.length - 1;
+    render();
+  }
+
+  // swipe between stops in story mode
+  let sx = null;
+  $("stage").addEventListener("touchstart", (e) => { sx = e.touches[0].clientX; }, { passive: true });
+  $("stage").addEventListener("touchend", (e) => {
+    if (sx == null || S.mode !== "story") return;
+    const dx = e.changedTouches[0].clientX - sx;
+    if (Math.abs(dx) > 50) step(dx < 0 ? 1 : -1);
+    sx = null;
+  });
+
+  document.addEventListener("click", (e) => {
+    const t = e.target.closest("[data-day],[data-mode],[data-step],[data-open],[data-pick],#foodbtn");
+    if (!t) return;
+    if (t.id === "foodbtn") { S.food = !S.food; S.idx = 0; render(); return; }
+    if (t.dataset.day) { S.day = +t.dataset.day; S.idx = 0; render(); return; }
+    if (t.dataset.mode) { S.mode = t.dataset.mode; render(); return; }
+    if (t.dataset.step) { step(+t.dataset.step); return; }
+    if (t.dataset.open) { S.idx = +t.dataset.open; S.mode = "story"; render(); return; }
+    if (t.dataset.pick) pick(+t.dataset.pick);
+  });
+  document.addEventListener("keydown", (e) => {
+    if (S.mode !== "story") return;
+    if (e.key === "ArrowRight") step(1);
+    if (e.key === "ArrowLeft") step(-1);
+  });
+
+  const H = new URLSearchParams(location.hash.slice(1));
+  if (H.get("day")) S.day = +H.get("day");
+  if (H.get("mode")) S.mode = H.get("mode");
+  if (H.get("food")) S.food = true;
+  render();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mock 01 · Photo Reel</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../vendor/leaflet/leaflet.css" />
+    <style>
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: #d7e0e8;
+        color: #121212;
+        font-family: "Noto Sans TC", sans-serif;
+      }
+      .phone {
+        width: min(430px, 100%);
+        min-height: 100vh;
+        margin: 0 auto;
+        background: #f4f7f9;
+        position: relative;
+        padding-bottom: 108px;
+      }
+      .top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 18px 18px 8px;
+      }
+      .who { display: flex; align-items: center; gap: 10px; }
+      .avatar {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background: url("../assets/places/aoyagicho.jpg") center / cover;
+      }
+      h1 {
+        margin: 0;
+        font-family: "Bebas Neue", sans-serif;
+        font-size: 42px;
+        letter-spacing: 0.06em;
+      }
+      .search {
+        width: 40px;
+        height: 40px;
+        border: 0;
+        border-radius: 50%;
+        background: #fff;
+        font-size: 16px;
+      }
+      .days, .modes {
+        display: flex;
+        gap: 8px;
+        overflow-x: auto;
+        padding: 8px 18px;
+      }
+      button {
+        border: 0;
+        font: inherit;
+        cursor: pointer;
+      }
+      .day, .mode, .chip {
+        flex: 0 0 auto;
+        padding: 10px 12px;
+        border-radius: 16px;
+        background: #fff;
+        font-weight: 700;
+      }
+      .day.is-on, .mode.is-on, .chip.is-on {
+        background: #111;
+        color: #fff;
+      }
+      .list { display: grid; gap: 14px; padding: 8px 16px 20px; }
+      .card {
+        position: relative;
+        min-height: 280px;
+        overflow: hidden;
+        border-radius: 28px;
+        color: #fff;
+        background: #222 center / cover no-repeat;
+        text-align: left;
+      }
+      .card::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(180deg, transparent 30%, rgba(0, 0, 0, 0.78));
+      }
+      .chip-label, .idx {
+        position: absolute;
+        z-index: 1;
+        top: 14px;
+        padding: 6px 10px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.9);
+        color: #111;
+        font-size: 12px;
+        font-weight: 800;
+      }
+      .chip-label { left: 14px; }
+      .idx {
+        right: 14px;
+        font-family: "Bebas Neue", sans-serif;
+        font-size: 16px;
+      }
+      .copy {
+        position: absolute;
+        z-index: 1;
+        left: 16px;
+        right: 16px;
+        bottom: 16px;
+      }
+      .copy h2 { margin: 0; font-size: 24px; }
+      .copy p { margin: 6px 0 0; color: rgba(255, 255, 255, 0.86); }
+      .time, .map-list { display: grid; gap: 10px; padding: 8px 16px 20px; }
+      .row, .route {
+        display: grid;
+        grid-template-columns: 84px 1fr;
+        gap: 12px;
+        padding: 10px;
+        border-radius: 20px;
+        background: #fff;
+        text-align: left;
+      }
+      .row img, .route img {
+        width: 84px;
+        height: 84px;
+        object-fit: cover;
+        border-radius: 16px;
+      }
+      #map {
+        height: 340px;
+        margin: 8px 16px 12px;
+        border-radius: 28px;
+      }
+      .empty {
+        margin: 12px 16px;
+        padding: 24px;
+        border-radius: 20px;
+        background: #fff;
+        color: #66707a;
+      }
+      .tabbar {
+        position: fixed;
+        left: 50%;
+        bottom: 16px;
+        transform: translateX(-50%);
+        width: min(398px, calc(100% - 32px));
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 6px;
+        padding: 8px;
+        border-radius: 999px;
+        background: rgba(17, 17, 17, 0.94);
+      }
+      .tabbar button {
+        height: 48px;
+        border-radius: 999px;
+        color: rgba(255, 255, 255, 0.72);
+        background: transparent;
+        font-weight: 700;
+      }
+      .tabbar button.is-on { background: #fff; color: #111; }
+      .back {
+        position: fixed;
+        top: 16px;
+        left: 16px;
+        z-index: 20;
+        padding: 8px 12px;
+        border-radius: 999px;
+        background: #fff;
+        color: #111;
+        text-decoration: none;
+        font-weight: 700;
+      }
+      @media (min-width: 768px) {
+        body { padding: 24px 0; }
+        .phone {
+          height: calc(100vh - 48px);
+          min-height: 0;
+          overflow: auto;
+          border: 10px solid #111;
+          border-radius: 42px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <a class="back" href="index.html">三組 Mock</a>
+    <div class="phone">
+      <div class="top">
+        <div class="who">
+          <div class="avatar"></div>
+          <h1>DISCOVER</h1>
+        </div>
+        <button class="search" type="button">⌕</button>
+      </div>
+      <div class="days" id="days"></div>
+      <div class="modes">
+        <button class="mode is-on" data-mode="photo" type="button">照片</button>
+        <button class="mode" data-mode="timeline" type="button">時間軸</button>
+        <button class="mode" data-mode="map" type="button">地圖</button>
+        <button class="chip" id="food" type="button">只看美食</button>
+      </div>
+      <main id="stage"></main>
+      <nav class="tabbar">
+        <button class="is-on" data-tab="days" type="button">行程</button>
+        <button data-tab="map" type="button">地圖</button>
+        <button data-tab="food" type="button">美食</button>
+      </nav>
+    </div>
+    <script src="../vendor/leaflet/leaflet.js"></script>
+    <script src="../js/data.js"></script>
+    <script>
+      const trip = TRAVEL_APP.trips[0];
+      const state = { day: 2, mode: "photo", foodOnly: false, map: null };
+      const stage = document.getElementById("stage");
+
+      function info(name) {
+        return TRAVEL_APP.places[name];
+      }
+      function day() {
+        return trip.days.find((item) => item.day === state.day);
+      }
+      function stops() {
+        return day()
+          .stops.map((stop, index) => ({ stop, index }))
+          .filter((item) => !state.foodOnly || info(item.stop.place).kind === "food");
+      }
+
+      function renderDays() {
+        document.getElementById("days").innerHTML = trip.days
+          .map(
+            (item) => `
+            <button class="day${item.day === state.day ? " is-on" : ""}" data-day="${item.day}" type="button">
+              DAY ${String(item.day).padStart(2, "0")}
+            </button>`
+          )
+          .join("");
+      }
+
+      function destroyMap() {
+        if (state.map) {
+          state.map.remove();
+          state.map = null;
+        }
+      }
+
+      function drawMap(items) {
+        destroyMap();
+        const el = document.getElementById("map");
+        if (!el || !items.length) return;
+        const map = L.map(el, { zoomControl: false });
+        L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 18 }).addTo(map);
+        const points = [];
+        items.forEach(({ stop }, order) => {
+          const place = info(stop.place);
+          points.push([place.lat, place.lng]);
+          L.marker([place.lat, place.lng], {
+            icon: L.divIcon({
+              className: "",
+              html:
+                '<div style="width:28px;height:28px;border-radius:50%;background:#111;color:#fff;display:grid;place-items:center;font-weight:800">' +
+                (order + 1) +
+                "</div>"
+            })
+          })
+            .addTo(map)
+            .bindPopup(stop.place);
+        });
+        if (points.length > 1) L.polyline(points, { color: "#111", weight: 4 }).addTo(map);
+        map.fitBounds(points, { padding: [28, 28], maxZoom: 13 });
+        state.map = map;
+        setTimeout(() => map.invalidateSize(), 60);
+      }
+
+      function render() {
+        destroyMap();
+        renderDays();
+        document.querySelectorAll(".mode").forEach((btn) => {
+          btn.classList.toggle("is-on", btn.dataset.mode === state.mode);
+        });
+        document.getElementById("food").classList.toggle("is-on", state.foodOnly);
+        document.getElementById("food").textContent = state.foodOnly ? "顯示全部" : "只看美食";
+        const items = stops();
+        if (!items.length) {
+          stage.innerHTML = '<div class="empty">這一天沒有美食行程，可改看其他天或關閉篩選。</div>';
+          return;
+        }
+        if (state.mode === "timeline") {
+          stage.innerHTML =
+            '<div class="time">' +
+            items
+              .map(({ stop }) => {
+                const place = info(stop.place);
+                return (
+                  '<button class="row" type="button"><img src="../' +
+                  place.photo +
+                  '" alt=""><div><b>' +
+                  stop.time +
+                  "</b><div>" +
+                  place.label +
+                  "</div><strong>" +
+                  stop.place +
+                  "</strong></div></button>"
+                );
+              })
+              .join("") +
+            "</div>";
+          return;
+        }
+        if (state.mode === "map") {
+          stage.innerHTML =
+            '<div id="map"></div><div class="map-list">' +
+            items
+              .map(({ stop }, order) => {
+                const place = info(stop.place);
+                return (
+                  '<button class="route" type="button"><img src="../' +
+                  place.photo +
+                  '" alt=""><div><b>' +
+                  (order + 1) +
+                  ". " +
+                  stop.place +
+                  "</b><div>" +
+                  stop.time +
+                  " · " +
+                  place.label +
+                  "</div></div></button>"
+                );
+              })
+              .join("") +
+            "</div>";
+          drawMap(items);
+          return;
+        }
+        stage.innerHTML =
+          '<div class="list">' +
+          items
+            .map(({ stop, index }) => {
+              const place = info(stop.place);
+              return (
+                '<button class="card" type="button" style="background-image:url(\'../' +
+                place.photo +
+                "')\">" +
+                '<span class="chip-label">' +
+                place.label +
+                "</span>" +
+                '<span class="idx">' +
+                String(index + 1).padStart(2, "0") +
+                "</span>" +
+                '<div class="copy"><div>' +
+                stop.time +
+                " · " +
+                place.label +
+                "</div><h2>" +
+                stop.place +
+                "</h2><p>" +
+                place.blurb +
+                "</p></div></button>"
+              );
+            })
+            .join("") +
+          "</div>";
+      }
+
+      document.getElementById("days").addEventListener("click", (event) => {
+        const btn = event.target.closest("[data-day]");
+        if (!btn) return;
+        state.day = Number(btn.dataset.day);
+        render();
+      });
+      document.querySelector(".modes").addEventListener("click", (event) => {
+        const mode = event.target.closest("[data-mode]");
+        if (!mode) return;
+        state.mode = mode.dataset.mode;
+        render();
+      });
+      document.getElementById("food").addEventListener("click", () => {
+        state.foodOnly = !state.foodOnly;
+        render();
+      });
+      document.querySelector(".tabbar").addEventListener("click", (event) => {
+        const tab = event.target.closest("[data-tab]");
+        if (!tab) return;
+        document.querySelectorAll(".tabbar button").forEach((btn) => {
+          btn.classList.toggle("is-on", btn === tab);
+        });
+        if (tab.dataset.tab === "map") state.mode = "map";
+        if (tab.dataset.tab === "food") {
+          state.foodOnly = true;
+          if (state.mode === "map") state.mode = "photo";
+        }
+        if (tab.dataset.tab === "days") {
+          state.foodOnly = false;
+          if (state.mode === "map") state.mode = "photo";
+        }
+        render();
+      });
+      render();
+    </script>
+  </body>
+</html>

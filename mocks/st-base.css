@@ -1,0 +1,89 @@
+/* 整體風格 mock：共用版面（視覺在各版自己的 <style>） */
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font-family: var(--sans); }
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; padding: 0; }
+a { color: inherit; text-decoration: none; }
+#app { position: relative; max-width: 430px; height: 100dvh; margin: 0 auto; overflow: hidden; background: var(--bg); }
+.scr { position: absolute; inset: 0; overflow-y: auto; padding: 12px 18px 120px; scrollbar-width: none; }
+.scr::-webkit-scrollbar { display: none; }
+.scr.fixed { padding: 0; overflow: hidden; }
+.hd { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+.brand small { display: block; }
+.brand h1 { margin: 0; }
+.bell { position: relative; width: 38px; height: 38px; display: grid; place-items: center; font-size: 16px; flex: 0 0 auto; }
+.bell i { position: absolute; top: -3px; right: -3px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 9px; font: 700 10px/17px var(--sans); font-style: normal; text-align: center; }
+.dpills { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 0 -18px 12px; padding: 2px 18px; }
+.dpills::-webkit-scrollbar, .chips::-webkit-scrollbar, .fcity::-webkit-scrollbar, .ncat::-webkit-scrollbar, .tjump::-webkit-scrollbar, .mstrip::-webkit-scrollbar { display: none; }
+.dp { flex: 0 0 auto; min-width: 52px; text-align: center; }
+.dp b, .dp span { display: block; }
+.dline { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.dline > div:first-child { flex: 1; min-width: 0; }
+.dline h2 { margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dline p { margin: 2px 0 0; }
+.tog { display: flex; flex: 0 0 auto; }
+.chips { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 0 -18px 12px; padding: 0 18px; }
+.chip { flex: 0 0 auto; white-space: nowrap; }
+.cards { display: grid; gap: 12px; }
+.pc { position: relative; height: 300px; overflow: hidden; background: #bbb center/cover; color: #fff; }
+.pc::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.25), rgba(0,0,0,0) 30%, rgba(0,0,0,0) 50%, rgba(0,0,0,.72)); }
+.pc > * { position: absolute; z-index: 1; }
+.pc-tag { left: 14px; top: 14px; } .pc-no { right: 14px; top: 12px; }
+.pc-cap { left: 16px; right: 16px; bottom: 14px; display: flex; align-items: flex-end; gap: 12px; }
+.pc-cap > div:first-child { flex: 1; min-width: 0; }
+.pc-cap h3 { margin: 0 0 4px; } .pc-cap p { margin: 0; font-size: 12.5px; line-height: 1.45; opacity: .88; }
+.pc-time { text-align: right; flex: 0 0 auto; } .pc-time b, .pc-time small { display: block; }
+.tl { position: relative; }
+.tr { display: grid; grid-template-columns: 44px 14px 1fr; gap: 8px; align-items: center; margin-bottom: 10px; }
+.tt { font-size: 12.5px; font-weight: 700; text-align: right; }
+.tdot { width: 10px; height: 10px; border-radius: 50%; justify-self: center; }
+.tc { display: flex; gap: 10px; align-items: center; padding: 7px; }
+.tc .th { flex: 0 0 56px; height: 56px; background: #ccc center/cover; }
+.tc small, .tc b { display: block; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.gc { position: relative; height: 200px; overflow: hidden; background: #aaa center/cover; color: #fff; text-align: left; }
+.gc::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.3), rgba(0,0,0,0) 35%, rgba(0,0,0,.75)); }
+.gc > span { position: absolute; z-index: 1; }
+.gn { left: 12px; top: 10px; } .gd { right: 10px; top: 12px; font-size: 10.5px; font-weight: 700; }
+.gt { left: 12px; right: 12px; bottom: 10px; } .gt b, .gt small { display: block; }
+.fcity, .ncat, .tjump { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 0 -18px 14px; padding: 0 18px; }
+.fcity button, .ncat span, .tjump span { flex: 0 0 auto; white-space: nowrap; }
+.fcity em, .tjump em { font-style: normal; margin-left: 4px; opacity: .6; }
+.fsec h3 { margin: 6px 0 10px; }
+.fslot { margin-bottom: 14px; }
+.fsh { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.fsh small { margin-left: auto; }
+.ftiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.ft { position: relative; height: 140px; overflow: hidden; color: #fff; background: #bbb center/cover; }
+.ft::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0) 40%, rgba(0,0,0,.75)); }
+.ft > span { position: absolute; z-index: 1; }
+.fr { left: 8px; top: 8px; } .fc { left: 10px; right: 10px; bottom: 8px; } .fc b, .fc small { display: block; }
+.fc small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ft.nop::after { background: none; }
+.ntabs { display: flex; margin-bottom: 12px; }
+.ntabs button { flex: 1; }
+.bday { margin-bottom: 14px; overflow: hidden; }
+.bban { position: relative; height: 112px; background: #aaa center/cover; color: #fff; }
+.bban::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.1), rgba(0,0,0,.65)); }
+.bban > * { position: absolute; z-index: 1; }
+.bban b { left: 14px; bottom: 30px; } .bban span { right: 12px; top: 10px; } .bban h3 { left: 14px; right: 14px; bottom: 8px; margin: 0; }
+.br { display: flex; gap: 12px; align-items: center; padding: 10px 0; }
+.br i { font-style: normal; flex: 0 0 32px; height: 32px; display: grid; place-items: center; font-size: 15px; }
+.br b, .br small { display: block; }
+.mapv { position: absolute; inset: 0; }
+#lm { position: absolute; inset: 0; }
+.leaflet-container { z-index: 0; font: inherit; }
+.tiles-soft { filter: var(--tiles, grayscale(.85) contrast(.95) brightness(1.04)); }
+.mtop { position: absolute; z-index: 5; left: 0; right: 0; top: 0; padding: 12px 18px 14px; }
+.mtop .dpills { margin-bottom: 8px; }
+.mt b, .mt small { display: block; }
+.mstrip { position: absolute; z-index: 5; left: 0; right: 0; bottom: 104px; display: flex; gap: 10px; overflow-x: auto; padding: 0 18px; scrollbar-width: none; }
+.mini { flex: 0 0 220px; display: flex; gap: 10px; align-items: center; padding: 7px; }
+.mini > span { flex: 0 0 50px; height: 50px; background: #ccc center/cover; }
+.mini b { display: block; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 140px; }
+.pin { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font: 700 12px var(--sans); }
+.tb { position: absolute; z-index: 30; display: flex; }
+.tb button { display: grid; place-items: center; }
+.tb svg { width: 22px; height: 22px; }
+/* 必帶版型共用 */
+.ledger ol, .bento ul { list-style: none; margin: 0; padding: 0; }
+.bgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }

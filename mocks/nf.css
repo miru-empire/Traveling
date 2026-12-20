@@ -1,0 +1,38 @@
+/* Trip Notes / 美食地圖 mock 共用：A 版配色 */
+:root {
+  --bg: #eef0f2; --card: #fff; --ink: #121212; --mute: #7b8087; --soft: #e3e6ea;
+  --pink: #e9b9b0; --pink-ink: #5a2f28; --food: #f0c59a; --food-ink: #4a2a0b; --dot: #e48b6b;
+  --sans: "Inter", "Noto Sans TC", system-ui, sans-serif; --display: "Bebas Neue", "Noto Sans TC", sans-serif;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font-family: var(--sans); }
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; padding: 0; }
+a { color: inherit; }
+.phone { position: relative; max-width: 430px; height: 100dvh; margin: 0 auto; overflow: hidden; background: var(--bg); }
+.scroll { position: absolute; inset: 0; overflow-y: auto; scrollbar-width: none; }
+.scroll::-webkit-scrollbar { display: none; }
+.pad { padding: 14px 18px 120px; }
+.hrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.kicker { font-size: 11px; letter-spacing: 3px; font-weight: 700; color: var(--mute); }
+.big { font-family: var(--display); font-size: 48px; line-height: .9; margin: 4px 0 0; font-weight: 400; }
+.blank { color: #b3b8be; }
+.status { font-size: 11px; font-weight: 700; padding: 4px 9px; border-radius: 99px; white-space: nowrap; }
+.st-todo { background: #fff1e6; color: #c2560c; } .st-done { background: #e5f6ec; color: #1f8a4c; } .st-none { background: #eef0f3; color: #7a828c; }
+.pillrow { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 0 -18px; padding: 2px 18px; }
+.pillrow::-webkit-scrollbar { display: none; }
+.pill { flex: 0 0 auto; height: 36px; padding: 0 13px; border-radius: 99px; background: var(--card); font-size: 12.5px; font-weight: 600; white-space: nowrap; display: inline-flex; align-items: center; gap: 5px; }
+.pill.on { background: var(--ink); color: #fff; }
+.pill em { font-style: normal; font-size: 10.5px; opacity: .7; }
+.dpill { flex: 0 0 auto; min-width: 54px; padding: 7px 9px 6px; border-radius: 18px; background: var(--card); text-align: center; }
+.dpill b { display: block; font-family: var(--display); font-weight: 400; font-size: 21px; line-height: 1; }
+.dpill span { font-size: 10px; color: var(--mute); }
+.dpill.on { background: var(--ink); color: #fff; } .dpill.on span { color: #bbb; }
+.leaflet-container { z-index: 0; font: inherit; background: #dde3e8; }
+.tiles-soft { filter: grayscale(.85) contrast(.95) brightness(1.04); }
+.mtabbar { position: absolute; z-index: 40; left: 50%; bottom: 22px; transform: translateX(-50%); display: flex; gap: 6px; padding: 6px; border-radius: 99px; background: rgba(40,40,40,.55); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); box-shadow: 0 10px 30px -10px rgba(0,0,0,.5); }
+.mtabbar span { width: 50px; height: 50px; border-radius: 50%; display: grid; place-items: center; color: #fff; }
+.mtabbar span.on { background: #fff; color: #111; }
+.mtabbar svg { width: 22px; height: 22px; }
+.ph { background: #d9d4cc center/cover; }
+.nophoto { background: linear-gradient(135deg, #f3d9c4, #e9b9b0) !important; display: grid; place-items: center; font-size: 26px; }
+@keyframes rise { from { opacity: 0; transform: translateY(12px); } }

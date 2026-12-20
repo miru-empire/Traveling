@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<base href="../" />
+<title>美食地圖 A · 地圖＋抽屜</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css" />
+<link rel="stylesheet" href="mocks/nf.css" />
+<style>
+  #map { position: absolute; inset: 0; }
+  .top { position: absolute; z-index: 10; left: 0; right: 0; top: 0; padding: 12px 18px 16px; background: linear-gradient(180deg, rgba(238,240,242,.97) 60%, rgba(238,240,242,0)); }
+  .top h1 { margin: 0 0 8px; font-family: var(--display); font-weight: 400; font-size: 34px; line-height: 1; display: flex; align-items: baseline; gap: 8px; }
+  .top h1 small { font-family: var(--sans); font-size: 12px; color: var(--mute); font-weight: 600; }
+  .top .pillrow + .pillrow { margin-top: 8px; }
+  .pill.slot.on { background: var(--food); color: var(--food-ink); }
+  .pin { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-size: 15px; background: #fff; border: 2.5px solid var(--dot); box-shadow: 0 4px 10px rgba(0,0,0,.25); transition: transform .2s; font-weight: 700; color: var(--dot); font-family: var(--sans); }
+  .pin.pick, .pin.plan { background: var(--dot); color: #fff; border-color: #fff; width: 40px; height: 40px; font-size: 18px; }
+  .pin.cand { border-style: dashed; }
+  .pin.dim { opacity: .25; }
+  .pin.on { transform: scale(1.3); box-shadow: 0 0 0 4px rgba(18,18,18,.85), 0 6px 14px rgba(0,0,0,.35); }
+  .sheet { position: absolute; z-index: 10; left: 0; right: 0; bottom: 0; padding: 10px 0 100px; background: var(--bg); border-radius: 28px 28px 0 0; box-shadow: 0 -10px 30px -12px rgba(0,0,0,.35); }
+  .grab { width: 40px; height: 5px; border-radius: 3px; background: #cdd1d6; margin: 0 auto 8px; }
+  .sh { display: flex; justify-content: space-between; align-items: baseline; padding: 0 18px 8px; }
+  .sh b { font-size: 15px; } .sh small { font-size: 11.5px; color: var(--mute); font-weight: 600; }
+  .car { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 2px 18px 6px; scrollbar-width: none; }
+  .car::-webkit-scrollbar { display: none; }
+  .oc { flex: 0 0 200px; scroll-snap-align: start; background: var(--card); border-radius: 22px; overflow: hidden; text-align: left; border: 2px solid transparent; }
+  .oc.on { border-color: var(--ink); }
+  .oc .ph { height: 104px; position: relative; }
+  .oc .role { position: absolute; left: 8px; top: 8px; font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 99px; background: #fff; }
+  .oc .role.pick, .oc .role.plan { background: var(--food); color: var(--food-ink); }
+  .oc .slot { position: absolute; right: 8px; top: 8px; font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 99px; background: rgba(0,0,0,.45); color: #fff; }
+  .oc div.tx { padding: 9px 11px 11px; }
+  .oc b { display: block; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .oc small { display: block; font-size: 11.5px; color: var(--mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .oc .dist { color: #b5541f; font-weight: 600; }
+  .msg { margin: 0 18px; background: var(--card); border-radius: 20px; padding: 18px; font-size: 13.5px; line-height: 1.5; }
+</style>
+</head>
+<body>
+<div class="phone"><div id="map"></div><div class="top" id="top"></div><div class="sheet" id="sheet"></div><div id="bar"></div></div>
+<script src="vendor/leaflet/leaflet.js"></script>
+<script src="js/data.js"></script>
+<script src="mocks/nf.js"></script>
+<script>
+NF.ready.then((N) => {
+  const { TRIP, esc, dayOf } = N;
+  const map = L.map("map", { zoomControl: false, attributionControl: false });
+  N.tiles(map);
+  const layer = L.layerGroup().addTo(map);
+  let day = 2, slot = "all", sel = null, markers = {};
+  const label = { pick: "✓ 首選", plan: "安排", backup: "備案", cand: "候選" };
+  function render() {
+    layer.clearLayers(); markers = {};
+    const md = N.mealDay(day), slots = md ? md.meals.map((m) => m.slot) : [];
+    const all = N.options.filter((o) => o.day === day && o.lat);
+    const list = all.filter((o) => slot === "all" || o.slot === slot);
+    document.getElementById("top").innerHTML = `<h1>FOOD MAP <small>每餐的首選和備案</small></h1>
+      <div class="pillrow">${TRIP.days.map((x) => `<button class="dpill${x.day === day ? " on" : ""}" data-day="${x.day}"><b>D${x.day}</b><span>${x.date.slice(5)}</span></button>`).join("")}</div>
+      ${slots.length ? `<div class="pillrow"><button class="pill slot${slot === "all" ? " on" : ""}" data-slot="all">全部 <em>${all.length}</em></button>${md.meals.map((m) => `<button class="pill slot${slot === m.slot ? " on" : ""}" data-slot="${m.slot}">${N.SLOT_ICON[m.slot] || ""} ${m.slot} <em>${m.options.length}</em></button>`).join("")}</div>` : ""}`;
+    const picks = all.filter((o) => o.role === "pick" || o.role === "plan").sort((a, b) => a.si - b.si);
+    if (slot === "all" && picks.length > 1) L.polyline(picks.map((o) => [o.lat, o.lng]), { color: "#e48b6b", weight: 3, dashArray: "2 8", lineCap: "round" }).addTo(layer);
+    all.forEach((o) => {
+      const main = o.role === "pick" || o.role === "plan";
+      const m = L.marker([o.lat, o.lng], { zIndexOffset: main ? 500 : 0, icon: L.divIcon({ className: "", iconSize: main ? [40, 40] : [34, 34], iconAnchor: main ? [20, 20] : [17, 17],
+        html: `<div class="pin ${o.role}${slot !== "all" && o.slot !== slot ? " dim" : ""}" data-pin="${o.id}">${main ? o.ico : o.oi + 1}</div>` }) }).addTo(layer);
+      m.on("click", () => focus(o.id, true));
+      markers[o.id] = m;
+    });
+    const pts = (list.length ? list : N.stops(day).map((s) => s.p)).map((o) => [o.lat, o.lng]);
+    map.fitBounds(L.latLngBounds(pts), { paddingTopLeft: [40, 190], paddingBottomRight: [40, 330], maxZoom: 16 });
+    const pickOf = (o) => all.find((x) => x.si === o.si && (x.role === "pick" || x.role === "plan"));
+    document.getElementById("sheet").innerHTML = `<div class="grab"></div>` + (md && md.meals.length
+      ? `<div class="sh"><b>D${day} · ${esc(md.label)}</b><small>${list.length} 間 · 點卡片看位置</small></div><div class="car">${list.map((o) => {
+          const p = pickOf(o), dist = p && p !== o ? `距首選 ${N.fmtKm(N.km(p, o))}` : o.when ? o.when : "";
+          return `<button class="oc" data-id="${o.id}"><div class="ph${o.photo ? "" : " nophoto"}" ${o.photo ? `style="background-image:url('${o.photo}')"` : ""}>${o.photo ? "" : o.ico}<span class="role ${o.role}">${label[o.role]}</span><span class="slot">${o.slot}</span></div>
+            <div class="tx"><b>${esc(o.name)}</b><small>${esc([o.dish, o.area].filter(Boolean).join(" · ")) || "&nbsp;"}</small><small class="dist">${esc(dist) || "&nbsp;"}</small></div></button>`; }).join("")}</div>`
+      : `<div class="msg">🚌 <b>D${day} · ${esc((md && md.label) || dayOf(day).title)}</b><br/>${esc((md && md.note) || "這天還沒安排餐食")}</div>`);
+    document.querySelectorAll("[data-day]").forEach((b) => b.onclick = () => { day = +b.dataset.day; slot = "all"; render(); });
+    document.querySelectorAll("[data-slot]").forEach((b) => b.onclick = () => { slot = b.dataset.slot; render(); });
+    document.querySelectorAll("[data-id]").forEach((b) => b.onclick = () => focus(b.dataset.id));
+    const on = document.querySelector(".dpill.on"); on.parentNode.scrollLeft = on.offsetLeft - 60;
+  }
+  function focus(id, fromPin) {
+    const o = N.options.find((x) => x.id === id); if (!o) return;
+    document.querySelectorAll(".pin").forEach((p) => p.classList.toggle("on", p.dataset.pin === id));
+    document.querySelectorAll(".oc").forEach((c) => c.classList.toggle("on", c.dataset.id === id));
+    const c = document.querySelector(`.oc[data-id="${id}"]`);
+    if (c && fromPin) c.parentNode.scrollTo({ left: c.offsetLeft - 18, behavior: "smooth" });
+    if (!fromPin) map.flyTo([o.lat, o.lng], Math.max(map.getZoom(), 15), { duration: .6 });
+  }
+  render();
+  document.getElementById("bar").innerHTML = N.tabbar("meals");
+});
+</script>
+</body>
+</html>

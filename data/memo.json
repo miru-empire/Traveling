@@ -1,0 +1,131 @@
+{
+  "packing": [
+    { "category": "證件", "items": ["護照", "機票／電子機票", "住宿確認信", "日幣現金", "信用卡", "旅遊保險資料"] },
+    { "category": "保暖", "items": ["發熱衣", "防風防水外套", "毛帽、手套、圍巾", "防滑鞋或鞋底冰爪", "暖暖包", "厚襪子"] },
+    { "category": "電子", "items": ["手機充電線", "行動電源", "網卡／eSIM", "轉接頭（日本為 A 型插座）"] },
+    { "category": "日用", "items": ["常備藥", "乳液、護唇膏", "環保袋", "小包面紙"] }
+  ],
+
+  "flights": [
+    {
+      "direction": "去程",
+      "date": "2027/02/12",
+      "airline": "星宇航空",
+      "flightNo": "JX860",
+      "from": "台北桃園 TPE",
+      "to": "函館 HKD",
+      "departure": "12:30",
+      "arrival": "17:00",
+      "duration": "3 小時 30 分",
+      "aircraft": "Airbus A321neo",
+      "cabin": "經濟艙",
+      "fromTerminal": "第 1 航廈",
+      "toTerminal": "",
+      "bookingRef": "",
+      "seat": "",
+      "baggage": "",
+      "note": ""
+    },
+    {
+      "direction": "回程",
+      "date": "2027/02/21",
+      "airline": "星宇航空",
+      "flightNo": "JX851",
+      "from": "新千歲 CTS",
+      "to": "台北桃園 TPE",
+      "departure": "15:20",
+      "arrival": "19:05",
+      "duration": "4 小時 45 分",
+      "aircraft": "Airbus A330-900neo",
+      "cabin": "經濟艙",
+      "fromTerminal": "國際線航廈",
+      "toTerminal": "第 1 航廈",
+      "bookingRef": "",
+      "seat": "",
+      "baggage": "",
+      "note": ""
+    }
+  ],
+
+  "hotels": [
+    {
+      "name": "20-1 Aoyagichō",
+      "alias": "T's House Hakodate Park Front",
+      "checkIn": "2027/02/12",
+      "checkInTime": "15:00",
+      "checkOut": "2027/02/14",
+      "checkOutTime": "10:00",
+      "bookingRef": "",
+      "platform": "Airbnb",
+      "roomType": "",
+      "phone": "",
+      "address": "函館市青柳町20-1",
+      "url": "https://www.airbnb.com.tw/rooms/1657279803401272384",
+      "mapUrl": "https://maps.app.goo.gl/zs22mpyBS4qB8twx9",
+      "guideUrl": "https://www.airbnb.com/s/guidebooks?refinement_paths%5B%5D=/guidebooks/7141232",
+      "todo": "入住前 3 天回覆房客資訊：人數、所有旅客的姓名・地址・職業（日本沒有住址要附所有人的護照照片）",
+      "note": "入住當天上午 11 點左右會傳智慧鎖密碼和 WiFi（確認房客資訊後才發送）。全棟禁菸、禁派對、禁寵物，22:00–08:00 請保持安靜。"
+    },
+    {
+      "name": "洞爺溫莎度假SPA飯店",
+      "checkIn": "2027/02/14",
+      "checkInTime": "",
+      "checkOut": "2027/02/16",
+      "checkOutTime": "",
+      "bookingRef": "",
+      "platform": "",
+      "roomType": "",
+      "phone": "",
+      "address": "",
+      "url": "",
+      "note": ""
+    },
+    {
+      "name": "AMS TOWER",
+      "alias": "AMS 新塔 801 號房",
+      "checkIn": "2027/02/16",
+      "checkInTime": "15:00",
+      "checkOut": "2027/02/21",
+      "checkOutTime": "11:00",
+      "bookingRef": "",
+      "platform": "Airbnb",
+      "roomType": "801 號房",
+      "phone": "",
+      "address": "〒064-0809 札幌市中央区南九条西4丁目3-1 AMSタワー 801号室",
+      "mapCode": "9 462 596*13",
+      "url": "https://www.airbnb.com.tw/rooms/42055064",
+      "mapUrl": "https://goo.gl/maps/aNkjpg8Rn3XeD3zZA",
+      "todo": "入住前透過 Airbnb 收件匣提供所有房客的護照照片，驗證後才會給入住說明；也要提前告知預計入住時間",
+      "note": "同一街區有 2 棟「AMS TOWER」，附近還有「AmsTower Nakajima」，別走錯棟。延遲退房收兩倍日費。要用停車場須提前 72 小時告知。"
+    }
+  ],
+
+  "reservations": [
+    { "day": 1, "time": "19:30", "place": "函館海鮮料理 海光房", "type": "餐廳", "status": "done", "people": "9 人", "bookingRef": "", "note": "" },
+    { "day": 2, "time": "19:30", "place": "壽喜燒 阿佐利本店", "type": "餐廳", "status": "done", "people": "9 人", "bookingRef": "", "note": "黑毛和牛壽喜燒" },
+    { "day": 3, "time": "晚上", "place": "Shoan Kogetsu", "type": "餐廳", "status": "todo", "people": "", "bookingRef": "", "note": "祥庵 壽司。此餐廳的網上預約可能只到 2027/01/25（一）12:30 前，要提早訂" },
+    { "day": 4, "time": "晚上", "place": "Gilligan's Island", "type": "餐廳", "status": "todo", "people": "", "bookingRef": "", "note": "法式餐廳。此餐廳的網上預約可能只到 2027/01/25（一）12:30 前，要提早訂", "url": "https://www.windsor-hotels.co.jp/en/activity/" },
+    { "day": 6, "time": "晚上", "place": "冰雪之門", "type": "餐廳", "status": "todo", "people": "", "bookingRef": "", "note": "蟹座札幌 或 冰雪之門，二選一" },
+    { "day": 9, "time": "中午", "place": "小樽政壽司", "type": "餐廳", "status": "todo", "people": "", "bookingRef": "", "note": "" }
+  ],
+
+  "charters": [
+    {
+      "title": "包車 1",
+      "days": [],
+      "company": "",
+      "driver": "",
+      "phone": "",
+      "line": "",
+      "vehicle": "",
+      "seats": "",
+      "pickupTime": "",
+      "pickupPlace": "",
+      "dropoffPlace": "",
+      "hours": "",
+      "price": "",
+      "bookingRef": "",
+      "note": ""
+    }
+  ]
+}

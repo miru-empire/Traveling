@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Mock B · 路線地圖</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="../vendor/leaflet/leaflet.css" />
+    <link rel="stylesheet" href="mock.css" />
+  </head>
+  <body class="framed">
+    <div class="phone theme-b">
+      <a class="back" href="index.html">‹</a>
+      <div class="map-full" id="map"></div>
+      <div class="tools">
+        <button type="button" data-mode="all">全部路線</button>
+        <button type="button" id="food">只看美食</button>
+      </div>
+      <div class="days" id="days"></div>
+      <section class="sheet">
+        <div class="handle"></div>
+        <h2 id="title"></h2>
+        <div id="list"></div>
+      </section>
+    </div>
+    <script src="../vendor/leaflet/leaflet.js"></script>
+    <script src="../js/data.js"></script>
+    <script src="mock.js"></script>
+    <script>
+      const mock = window.MOCK;
+      mock.state.day = 2;
+      let map;
+      function render() {
+        document.getElementById("days").innerHTML = mock.dayChips(mock.state.day);
+        document.getElementById("food").classList.toggle("is-active", mock.state.foodOnly);
+        const day = mock.currentDay();
+        const items = mock.visibleStops();
+        document.getElementById("title").textContent = "第" + day.day + "天 · " + day.title;
+        document.getElementById("list").innerHTML = items.length
+          ? items.map(({ stop }, i) => {
+              const info = mock.placeInfo(stop.place);
+              return `<button class="stop" type="button"><b>${i + 1}</b><img src="${mock.photoUrl(info.photo)}" alt=""><div><strong>${stop.place}</strong><div>${stop.time} · ${info.label}</div></div></button>`;
+            }).join("")
+          : "<p>這一天沒有美食停留。</p>";
+        if (map) map.remove();
+        map = mock.drawMap(document.getElementById("map"), items);
+      }
+      document.body.addEventListener("click", (event) => {
+        const day = event.target.closest("[data-day]");
+        if (day) mock.state.day = Number(day.dataset.day);
+        if (event.target.id === "food") mock.state.foodOnly = !mock.state.foodOnly;
+        if (day || event.target.id === "food") render();
+      });
+      render();
+    </script>
+  </body>
+</html>

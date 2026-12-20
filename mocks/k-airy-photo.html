@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1" />
+<title>Mock K · Airy Photo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="../vendor/leaflet/leaflet.css" />
+<style>
+  :root {
+    --ink: #17211c;
+    --mute: #87908f;
+    --line: #e9edf0;
+    --sky: #d7e8f7;
+    --coral: #ff5a36;
+    --lime: #b5e86e;
+    --glass: rgba(255,255,255,.22);
+    --font: "Inter Tight", "Noto Sans TC", system-ui, sans-serif;
+    --m-accent: var(--ink); --m-accent-ink: #fff; --m-soft: #eef2f5; --m-card: #fff; --m-ink: var(--ink); --m-mute: var(--mute); --m-line: transparent; --m-r: 24px; --m-head: var(--font);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; background: #c3ccd3; font-family: var(--font); color: var(--ink); }
+  button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+  .app { position: relative; max-width: 430px; height: 100dvh; margin: 0 auto; overflow: hidden; background: #f3f6f8; }
+  .stage { position: absolute; inset: 0; overflow-y: auto; scrollbar-width: none; }
+  .stage::-webkit-scrollbar { display: none; }
+  .pad { padding: 0 12px 120px; }
+  .glassy { background: var(--glass); backdrop-filter: blur(14px) saturate(1.3); -webkit-backdrop-filter: blur(14px) saturate(1.3); border: 1px solid rgba(255,255,255,.28); color: #fff; }
+
+  /* ---------- hero (home / day / memo) ---------- */
+  .hero { position: relative; height: 560px; background: center/cover; color: #fff; }
+  .hero.short { height: 380px; }
+  .hero.mid { height: 300px; }
+  .hero::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(10,25,40,.35) 0%, rgba(10,25,40,0) 22%, rgba(10,25,40,0) 50%, rgba(10,25,40,.55) 85%, #f3f6f8 100%); }
+  .hero > * { position: absolute; z-index: 1; }
+  .topbar { top: 14px; left: 14px; right: 14px; display: flex; align-items: center; justify-content: space-between; }
+  .word { font-weight: 700; font-size: 17px; letter-spacing: 3px; text-shadow: 0 2px 10px rgba(0,0,0,.25); }
+  .rb { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; position: relative; font-size: 17px; }
+  .rb svg { width: 20px; height: 20px; }
+  .rb i { position: absolute; top: 2px; right: 2px; min-width: 16px; height: 16px; border-radius: 8px; background: var(--coral); color: #fff; font: 700 9.5px/16px var(--font); font-style: normal; padding: 0 4px; }
+  .rb.on { background: var(--coral); border-color: var(--coral); }
+  .hero .big { left: 18px; right: 18px; bottom: 150px; }
+  .hero .big small { font-size: 14px; opacity: .9; }
+  .hero .big h1 { margin: 2px 0 0; font-size: 70px; font-weight: 600; letter-spacing: -3px; line-height: .92; text-shadow: 0 6px 30px rgba(0,0,0,.25); }
+  .hero.short .big { bottom: 92px; }
+  .hero.short .big h1 { font-size: 40px; letter-spacing: -1.5px; line-height: 1.02; }
+  .hero.mid .big { bottom: 40px; }
+  .hero.mid .big h1 { font-size: 44px; letter-spacing: -1.5px; }
+  .wrow { left: 12px; right: 12px; bottom: 26px; display: grid; grid-template-columns: 1.15fr 1fr; gap: 8px; }
+  .w { border-radius: 22px; padding: 12px 14px; text-align: left; min-height: 104px; display: flex; flex-direction: column; }
+  .w small { font-size: 11.5px; opacity: .85; }
+  .w .codes { margin-top: auto; display: flex; align-items: center; gap: 6px; font-size: 26px; font-weight: 600; letter-spacing: -.5px; }
+  .w .codes em { flex: 1; font-style: normal; font-size: 13px; text-align: center; border-top: 1.5px dashed rgba(255,255,255,.6); line-height: 0; padding-top: 0; }
+  .w .codes em span { position: relative; top: -1px; background: transparent; padding: 0 4px; }
+  .w .ln { font-size: 12px; opacity: .9; }
+  .w.next { flex-direction: row; gap: 10px; align-items: center; }
+  .w.next .th { flex: 0 0 56px; height: 76px; border-radius: 14px; background: center/cover; }
+  .w.next b { display: block; font-size: 20px; }
+  .w.next span { font-size: 12px; line-height: 1.3; display: block; }
+
+  .sec { display: flex; justify-content: space-between; align-items: baseline; margin: 18px 6px 10px; }
+  .sec h3 { margin: 0; font-size: 22px; font-weight: 600; letter-spacing: -.6px; }
+  .sec span, .sec button { font-size: 12.5px; color: var(--mute); }
+
+  /* day reel (home) */
+  .reel { display: flex; gap: 8px; overflow-x: auto; margin: 0 -12px; padding: 0 12px; scroll-snap-type: x mandatory; align-items: flex-end; scrollbar-width: none; }
+  .reel::-webkit-scrollbar { display: none; }
+  .rc { flex: 0 0 66%; height: 320px; scroll-snap-align: start; border-radius: 28px; background: center/cover; position: relative; overflow: hidden; color: #fff; text-align: left; animation: rise .5s both; animation-delay: var(--d); }
+  .rc:nth-child(even) { height: 270px; }
+  .rc::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.25) 0%, rgba(0,0,0,0) 30%, rgba(0,0,0,0) 50%, rgba(0,0,0,.62)); }
+  .rc > * { position: absolute; z-index: 1; }
+  .rc .n { top: 12px; left: 16px; font-size: 44px; font-weight: 600; letter-spacing: -2px; }
+  .rc .dt { top: 22px; right: 14px; font-size: 12px; padding: 5px 10px; border-radius: 99px; }
+  .rc .cap { left: 16px; right: 16px; bottom: 16px; }
+  .rc h4 { margin: 0 0 8px; font-size: 22px; font-weight: 600; letter-spacing: -.5px; line-height: 1.15; }
+  .rc .ch { display: flex; gap: 6px; }
+  .rc .ch span { font-size: 11.5px; padding: 4px 9px; border-radius: 99px; }
+  .rc .strip { top: 64px; left: 16px; display: flex; }
+  .rc .strip i { width: 26px; height: 26px; border-radius: 50%; background: center/cover; border: 2px solid #fff; margin-right: -8px; }
+
+  /* memo photo tiles */
+  .ptiles { display: grid; grid-template-columns: 1.2fr 1fr; grid-template-rows: 130px 130px; gap: 8px; }
+  .pt { position: relative; border-radius: 24px; overflow: hidden; background: center/cover; color: #fff; text-align: left; padding: 12px; display: flex; flex-direction: column; justify-content: flex-end; }
+  .pt:first-child { grid-row: span 2; }
+  .pt::before { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.05), rgba(0,0,0,.58)); }
+  .pt > * { position: relative; }
+  .pt .ic { position: absolute; top: 10px; left: 10px; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-size: 15px; }
+  .pt b { font-size: 16px; font-weight: 600; }
+  .pt small { font-size: 12px; opacity: .9; }
+  .pt em { position: absolute; top: 12px; right: 12px; font-style: normal; font-size: 11px; font-weight: 700; background: var(--coral); border-radius: 99px; padding: 3px 8px; }
+  .wide { grid-column: span 1; }
+
+  /* food circles */
+  .fc { display: flex; gap: 12px; overflow-x: auto; margin: 0 -12px; padding: 0 12px 4px; scrollbar-width: none; }
+  .fc::-webkit-scrollbar { display: none; }
+  .fc button { flex: 0 0 auto; width: 84px; text-align: center; font-size: 12px; }
+  .fc span { display: block; width: 84px; height: 84px; border-radius: 50%; background: center/cover; margin-bottom: 6px; position: relative; box-shadow: 0 6px 14px -8px rgba(0,0,0,.5); }
+  .fc span i { position: absolute; bottom: 0; right: 0; font-style: normal; font-size: 10.5px; font-weight: 700; background: #fff; border-radius: 99px; padding: 2px 6px; }
+  .fc b { display: block; font-weight: 500; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .fc small { color: var(--mute); }
+
+  /* ---------- day ---------- */
+  .hctrl { left: 12px; right: 12px; bottom: 26px; display: flex; gap: 8px; align-items: center; }
+  .seg { display: flex; padding: 4px; border-radius: 99px; }
+  .seg button { height: 34px; padding: 0 13px; border-radius: 99px; font-size: 13px; font-weight: 500; color: #fff; }
+  .seg button.on { background: #fff; color: var(--ink); }
+  .hctrl .rb { margin-left: auto; }
+  .dpills { display: flex; gap: 6px; overflow-x: auto; margin: 0 -12px; padding: 0 12px 10px; scrollbar-width: none; }
+  .dpills::-webkit-scrollbar { display: none; }
+  .dpills button { flex: 0 0 auto; display: flex; align-items: center; gap: 7px; padding: 4px 12px 4px 4px; border-radius: 99px; background: #fff; font-size: 12.5px; font-weight: 500; }
+  .dpills button i { width: 30px; height: 30px; border-radius: 50%; background: center/cover; }
+  .dpills button.on { background: var(--ink); color: #fff; }
+  .dpills button.off { opacity: .35; }
+  .mstrip { margin: 0 0 10px; }
+  .mstrip .m-chip { box-shadow: none; }
+  .mosaic { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .mc { position: relative; border-radius: 26px; overflow: hidden; background: center/cover; color: #fff; text-align: left; height: 230px; animation: rise .45s both; animation-delay: var(--d); cursor: pointer; }
+  .mc.big { grid-column: span 2; height: 330px; }
+  .mc::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.2) 0%, rgba(0,0,0,0) 28%, rgba(0,0,0,0) 48%, rgba(0,0,0,.66)); }
+  .mc > * { position: absolute; z-index: 1; }
+  .mc .no { top: 12px; left: 12px; font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 99px; }
+  .mc .hrt { top: 10px; right: 10px; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-size: 14px; }
+  .mc .hrt.on { background: #fff; color: var(--coral); }
+  .mc .m-status { top: 50px; left: 12px; }
+  .mc .cap { left: 14px; right: 14px; bottom: 14px; }
+  .mc .tm { font-size: 13px; font-weight: 600; opacity: .95; }
+  .mc h4 { margin: 2px 0 0; font-size: 17px; font-weight: 600; line-height: 1.2; letter-spacing: -.3px; }
+  .mc.big h4 { font-size: 26px; letter-spacing: -.8px; }
+  .mc p { margin: 6px 0 0; font-size: 12.5px; line-height: 1.4; opacity: .9; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .mc .tg { display: flex; gap: 5px; margin-top: 8px; }
+  .mc .tg span { font-size: 11px; padding: 3px 8px; border-radius: 99px; }
+
+  .tl { display: grid; gap: 8px; }
+  .tr { display: flex; gap: 12px; align-items: stretch; background: #fff; border-radius: 26px; padding: 6px; width: 100%; text-align: left; animation: rise .4s both; animation-delay: var(--d); }
+  .tr .th { flex: 0 0 120px; height: 120px; border-radius: 21px; background: center/cover; position: relative; }
+  .tr .th b { position: absolute; left: 8px; bottom: 8px; font-size: 18px; color: #fff; text-shadow: 0 2px 8px rgba(0,0,0,.4); }
+  .tr .tx { padding: 8px 8px 8px 0; display: flex; flex-direction: column; }
+  .tr .tx small { font-size: 12px; color: var(--mute); }
+  .tr .tx strong { font-size: 16px; margin: 2px 0 4px; letter-spacing: -.3px; }
+  .tr .tx p { margin: 0; font-size: 12.5px; color: #59625f; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .tr .tx .m-status { margin-top: auto; align-self: flex-start; }
+  .legline { font-size: 11.5px; color: var(--mute); padding-left: 52px; margin: -2px 0; }
+
+  /* ---------- full map ---------- */
+  .mapfull { position: absolute; inset: 0; }
+  #fmap { position: absolute; inset: 0; background: #e5ebf0; }
+  .mtop { position: absolute; z-index: 500; top: 12px; left: 12px; right: 12px; }
+  .mtop .row { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .mtop .rb { background: #fff; box-shadow: 0 4px 14px -6px rgba(0,0,0,.3); color: var(--ink); }
+  .mtop .rb.on { background: var(--coral); color: #fff; }
+  .mtop .ttl { flex: 1; background: #fff; border-radius: 99px; height: 44px; display: flex; align-items: center; padding: 0 16px; font-weight: 600; font-size: 14px; box-shadow: 0 4px 14px -6px rgba(0,0,0,.3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mtop .dpills { margin: 0 -12px; }
+  .mtop .dpills button { box-shadow: 0 4px 14px -6px rgba(0,0,0,.3); }
+  .mdeck { position: absolute; z-index: 500; left: 0; right: 0; bottom: 104px; display: flex; gap: 10px; overflow-x: auto; padding: 0 12px; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  .mdeck::-webkit-scrollbar { display: none; }
+  .md { flex: 0 0 74%; height: 190px; scroll-snap-align: center; border-radius: 26px; background: center/cover; position: relative; overflow: hidden; color: #fff; text-align: left; box-shadow: 0 12px 26px -12px rgba(0,0,0,.5); border: 3px solid transparent; transition: border-color .2s; }
+  .md.on { border-color: #fff; }
+  .md::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0) 40%, rgba(0,0,0,.65)); }
+  .md > * { position: absolute; z-index: 1; }
+  .md .n { top: 10px; left: 10px; width: 28px; height: 28px; border-radius: 50%; background: #fff; color: var(--ink); font-size: 12px; font-weight: 700; display: grid; place-items: center; }
+  .md.food .n { background: var(--coral); color: #fff; }
+  .md .cap { left: 14px; right: 60px; bottom: 12px; }
+  .md small { font-size: 12px; opacity: .9; }
+  .md b { display: block; font-size: 17px; letter-spacing: -.3px; }
+  .md a { right: 10px; bottom: 10px; width: 42px; height: 42px; border-radius: 50%; background: var(--lime); color: var(--ink); display: grid; place-items: center; text-decoration: none; font-size: 17px; }
+  .pin { width: 30px; height: 30px; border-radius: 50%; background: var(--ink); color: #fff; font: 700 12px/30px var(--font); text-align: center; box-shadow: 0 0 0 3px #fff, 0 4px 10px rgba(0,0,0,.25); transition: transform .2s; }
+  .pin.is-food { background: var(--coral); }
+  .pin-wrap.is-on .pin { transform: scale(1.4); }
+
+  /* ---------- memo ---------- */
+  .htabs { left: 12px; right: 12px; bottom: 22px; display: flex; gap: 4px; padding: 4px; border-radius: 99px; }
+  .htabs button { flex: 1; height: 38px; border-radius: 99px; font-size: 13px; font-weight: 600; color: #fff; }
+  .htabs button.on { background: #fff; color: var(--ink); }
+  .memo .m-hotel .m-ph { height: 200px; }
+  .memo .m-card { box-shadow: none; }
+  .memo .m-check, .memo .m-row { box-shadow: none; }
+  .tk { position: relative; border-radius: 28px; overflow: hidden; background: #fff; margin-bottom: 12px; }
+  .tk .ph { height: 170px; background: center/cover; position: relative; color: #fff; }
+  .tk .ph::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.1), rgba(0,0,0,.55)); }
+  .tk .ph > * { position: absolute; z-index: 1; }
+  .tk .dir { top: 12px; left: 12px; font-size: 12px; font-weight: 600; padding: 5px 11px; border-radius: 99px; }
+  .tk .route { left: 16px; right: 16px; bottom: 12px; display: flex; align-items: flex-end; justify-content: space-between; }
+  .tk .route b { display: block; font-size: 38px; font-weight: 600; letter-spacing: -1px; line-height: 1; }
+  .tk .route small { font-size: 12px; opacity: .9; }
+  .tk .route .r { text-align: right; }
+  .tk .route .pl { flex: 1; text-align: center; font-size: 18px; padding-bottom: 14px; color: #fff; opacity: .9; }
+  .tk .body { padding: 12px 16px 14px; display: grid; grid-template-columns: repeat(4,1fr); gap: 6px; }
+  .tk .body small { display: block; font-size: 10.5px; color: var(--mute); }
+  .tk .body b { font-size: 13px; }
+  .tk .note { padding: 0 16px; font-size: 12px; color: var(--mute); margin: 0 0 10px; }
+  .tk .edit { margin: 0 12px 12px; width: calc(100% - 24px); height: 42px; border-radius: 14px; background: #eef2f5; font-weight: 600; font-size: 13px; }
+  .rgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .rt { position: relative; height: 180px; border-radius: 24px; overflow: hidden; background: center/cover; color: #fff; text-align: left; }
+  .rt::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.05) 30%, rgba(0,0,0,.7)); }
+  .rt > * { position: absolute; z-index: 1; }
+  .rt .m-status { top: 10px; left: 10px; }
+  .rt .m-edit { top: 8px; right: 8px; background: rgba(255,255,255,.9); }
+  .rt .cap { left: 12px; right: 12px; bottom: 10px; }
+  .rt small { font-size: 11px; opacity: .9; }
+  .rt b { display: block; font-size: 14px; line-height: 1.25; }
+  .rday { margin: 14px 4px 8px; font-size: 13px; font-weight: 600; color: var(--mute); }
+
+  .empty { text-align: center; padding: 34px 16px; background: #fff; border-radius: 26px; color: var(--mute); font-size: 14px; }
+  .empty b { display: block; color: var(--ink); font-size: 17px; margin-bottom: 4px; }
+
+  /* tabbar: floating glass */
+  .tabbar { position: absolute; z-index: 40; left: 50%; bottom: 18px; transform: translateX(-50%); display: flex; gap: 2px; padding: 6px; border-radius: 99px; background: rgba(255,255,255,.82); backdrop-filter: blur(18px) saturate(1.4); -webkit-backdrop-filter: blur(18px) saturate(1.4); box-shadow: 0 12px 30px -12px rgba(0,0,0,.35); }
+  .tabbar button { height: 52px; padding: 0 14px; border-radius: 99px; display: flex; align-items: center; gap: 7px; color: #8d9696; font-size: 13px; font-weight: 600; }
+  .tabbar svg { width: 22px; height: 22px; }
+  .tabbar button span { display: none; white-space: nowrap; }
+  .tabbar button.on { background: var(--ink); color: #fff; }
+  .tabbar button.on span { display: inline; }
+
+  /* sheet */
+  .sheet { position: absolute; inset: 0; z-index: 60; background: rgba(23,33,28,.35); display: flex; align-items: flex-end; opacity: 0; pointer-events: none; transition: opacity .25s; }
+  .sheet.open { opacity: 1; pointer-events: auto; }
+  .panel { width: 100%; background: #fff; border-radius: 28px 28px 0 0; padding: 18px 16px 26px; transform: translateY(40px); transition: transform .35s; }
+  .sheet.open .panel { transform: none; }
+  .panel:has(.full) { height: 100%; border-radius: 0; padding: 0; overflow-y: auto; background: #f3f6f8; }
+  .full .ph { position: relative; height: 62%; min-height: 420px; background: center/cover; color: #fff; }
+  .full .ph::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.3), rgba(0,0,0,0) 25%, rgba(0,0,0,0) 55%, rgba(0,0,0,.65)); }
+  .full .ph > * { position: absolute; z-index: 1; }
+  .full .back { top: 14px; left: 14px; }
+  .full .ttl { left: 18px; right: 18px; bottom: 20px; }
+  .full .ttl small { font-size: 13px; opacity: .9; }
+  .full .ttl h2 { margin: 4px 0 0; font-size: 34px; font-weight: 600; letter-spacing: -1px; line-height: 1.05; }
+  .full .in { padding: 14px 16px 30px; }
+  .full .stats { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; margin-bottom: 12px; }
+  .full .stats div { background: #fff; border-radius: 18px; padding: 10px 12px; }
+  .full .stats small { display: block; font-size: 11px; color: var(--mute); }
+  .full .stats b { font-size: 16px; }
+  .full p { font-size: 14.5px; line-height: 1.65; color: #4d5653; margin: 0 0 14px; }
+  .full .resv { display: flex; align-items: center; gap: 8px; background: #fff; border-radius: 18px; padding: 10px 12px; margin-bottom: 14px; font-size: 13px; }
+  .full .resv span:first-child { flex: 1; }
+  .cta { display: flex; align-items: center; justify-content: space-between; height: 58px; padding: 0 6px 0 22px; border-radius: 99px; background: var(--ink); color: #fff; font-weight: 600; text-decoration: none; }
+  .cta i { width: 46px; height: 46px; border-radius: 50%; background: var(--lime); color: var(--ink); display: grid; place-items: center; font-style: normal; }
+
+  @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <main class="stage" id="stage"></main>
+  <nav class="tabbar">
+    <button data-mode="home"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></svg><span>Home</span></button>
+    <button data-mode="day"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 4 4 11l7 2 2 7z"/></svg><span>行程</span></button>
+    <button data-mode="map"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z"/></svg><span>地圖</span></button>
+    <button data-mode="memo"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 3h12a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm3 5v1.5h6V8zm0 4v1.5h6V12zm0 4v1.5h4V16z"/></svg><span>備忘</span></button>
+  </nav>
+  <div class="sheet" id="sheet"><div class="panel" data-panel></div></div>
+</div>
+
+<script src="../vendor/leaflet/leaflet.js"></script>
+<script src="../js/data.js"></script>
+<script src="common.js"></script>
+<script src="memo.js"></script>
+<script src="fuse.js"></script>
+<script>
+(function () {
+  const M = window.MOCK, T = M.trip, esc = M.esc, MEMO = window.MEMO;
+  const $ = (id) => document.getElementById(id);
+  const day = (S) => T.days.find((d) => d.day === S.day);
+  const pad2 = (n) => String(n).padStart(2, "0");
+  let sub = "mosaic"; // day view: mosaic | timeline
+  const codeOf = (s) => ((s || "").match(/\b[A-Z]{3}\b/) || [""])[0];
+
+  const bell = () => { const n = MEMO.pending(); return `<button class="rb glassy" data-mode="memo" data-mtab="res" aria-label="待辦"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 16V11a6 6 0 1 1 12 0v5l2 2H4zM10 21h4"/></svg>${n ? `<i>${n}</i>` : ""}</button>`; };
+  const dpills = (S) => `<div class="dpills" data-row>${T.days.map((d) => `<button class="${d.day === S.day ? "on" : ""}${S.food && !M.foodCount(d.day) ? " off" : ""}" data-day="${d.day}"><i style="background-image:url('${M.dayCover(d)}')"></i>D${d.day} · ${d.date.slice(5)}</button>`).join("")}</div>`;
+  const empty = `<div class="empty"><b>這天沒有排餐廳</b>點 🍴 取消篩選，或換一天</div>`;
+
+  const views = {
+    home(S) {
+      const st = MEMO.stats(), F = MEMO.data.flights;
+      const first = M.stops(1)[0];
+      const allFood = T.days.flatMap((d) => M.stops(d.day, { foodOnly: true }).map((s) => Object.assign({ dayNo: d.day }, s)));
+      const all = T.days.reduce((n, d) => n + d.stops.length, 0);
+      return `<section class="hero" style="background-image:url('${M.place("函館山").src}')">
+          <div class="topbar"><button class="rb glassy" data-goday="1" aria-label="開始">✳</button><span class="word">HOKKAIDO</span>${bell()}</div>
+          <div class="big"><small>Japan · ${T.startDate.slice(5)} – ${T.endDate.slice(5)} · ${T.days.length} 天 ${all} 站</small><h1>Hokkaido</h1></div>
+          <div class="wrow">
+            <button class="w glassy next" data-goday="1"><span class="th" style="background-image:url('${first.p.src}')"></span><span><small>第一站 · Day 1</small><b>${first.time}</b><span>${esc(first.place)}</span></span></button>
+            <button class="w glassy" data-mode="memo" data-mtab="flights"><small>航班 · ${st.flights[0]}/${st.flights[1]} 已填</small>
+              <div class="codes">${codeOf(F[0].to) || "HKD"}<em><span>✈</span></em>${codeOf(F[1].from) || "CTS"}</div><span class="ln">去 02/12 · 回 02/21</span></button>
+          </div></section>
+        <div class="pad">
+          <div class="sec"><h3>每日行程</h3><span>左右滑動</span></div>
+          <div class="reel">${T.days.map((d, i) => { const f = M.foodCount(d.day); const pics = d.stops.slice(1, 4).map((s) => M.place(s.place).src);
+            return `<button class="rc" data-goday="${d.day}" style="background-image:url('${M.dayCover(d)}');--d:${i * 40}ms">
+              <span class="n">${pad2(d.day)}</span><span class="dt glassy">${d.date.slice(5)} 週${d.weekday}</span>
+              <span class="strip">${pics.map((p) => `<i style="background-image:url('${p}')"></i>`).join("")}</span>
+              <div class="cap"><h4>${esc(d.title)}</h4><div class="ch"><span class="glassy">📍 ${d.stops.length} 站</span>${f ? `<span class="glassy">🍴 ${f}</span>` : ""}</div></div></button>`; }).join("")}</div>
+          <div class="sec"><h3>旅行備忘</h3><button data-mode="memo">全部 →</button></div>
+          <div class="ptiles">
+            <button class="pt" data-mode="memo" data-mtab="hotels" style="background-image:url('${M.place("洞爺溫莎度假SPA飯店").src}')"><span class="ic glassy">🛏</span>${st.hotels[1] - st.hotels[0] ? `<em>${st.hotels[1] - st.hotels[0]} 待填</em>` : ""}<b>住宿</b><small>${st.hotels[1]} 間 · ${st.hotels[2]} 晚</small></button>
+            <button class="pt" data-mode="memo" data-mtab="res" style="background-image:url('${M.place("湯咖哩 GARAKU 札幌本店").src}')"><span class="ic glassy">🍽</span><b>預約</b><small>${st.res[0]}/${st.res[1]} 已處理</small></button>
+            <button class="pt" data-mode="memo" data-mtab="packing" style="background-image:url('${M.place("四季彩之丘").src}')"><span class="ic glassy">🧳</span><b>必帶物品</b><small>${st.pack[0]}/${st.pack[1]} 已打包</small></button>
+          </div>
+          <div class="sec"><h3>這趟要吃的</h3><span>${allFood.length} 間</span></div>
+          <div class="fc">${allFood.map((s) => `<button data-fday="${s.dayNo}" data-fno="${s.no}"><span style="background-image:url('${s.p.src}')"><i>D${s.dayNo}</i></span><b>${esc(s.place)}</b><small>${s.time}</small></button>`).join("")}</div>
+        </div>`;
+    },
+    day(S) {
+      const d = day(S);
+      let body;
+      if (!S.list.length) body = empty;
+      else if (sub === "mosaic") body = `<div class="mosaic">${S.list.map((s, i) => {
+        const big = i % 3 === 0;
+        return `<article class="mc${big ? " big" : ""}" data-detail="${i}" style="background-image:url('${s.p.src}');--d:${i * 40}ms">
+          <span class="no glassy">No.${s.no} · ${esc(s.p.label)}</span>${s.food ? MEMO.badge(S.day, s.place) : ""}
+          <button class="hrt glassy${S.liked.has(s.place) ? " on" : ""}" data-like="${esc(s.place)}">♥</button>
+          <div class="cap"><span class="tm">${s.time} · ${M.stay(s.stay)}</span><h4>${esc(s.place)}</h4>${big ? `<p>${esc(s.p.blurb)}</p>${s.no > 1 && !S.food ? `<div class="tg"><span class="glassy">距上站 ${M.fmtKm(s.leg)}</span></div>` : ""}` : ""}</div></article>`;
+      }).join("")}</div>`;
+      else body = `<div class="tl">${S.list.map((s, i) => `${i > 0 && !S.food ? `<div class="legline">↓ 直線 ${M.fmtKm(s.leg)}</div>` : ""}
+        <button class="tr" data-detail="${i}" style="--d:${i * 40}ms"><span class="th" style="background-image:url('${s.p.src}')"><b>${s.time}</b></span>
+          <span class="tx"><small>No.${s.no} · ${esc(s.p.label)} · ${M.stay(s.stay)}</small><strong>${esc(s.place)}</strong><p>${esc(s.p.blurb)}</p>${MEMO.badge(S.day, s.place)}</span></button>`).join("")}</div>`;
+      return `<section class="hero short" style="background-image:url('${M.dayCover(d)}')">
+          <div class="topbar"><button class="rb glassy" data-mode="home" aria-label="返回">←</button><span class="word">DAY ${pad2(d.day)}</span>${bell()}</div>
+          <div class="big"><small>${d.date} 週${d.weekday} · ${d.stops.length} 站</small><h1>${esc(d.title)}</h1></div>
+          <div class="hctrl"><div class="seg glassy"><button class="${sub === "mosaic" ? "on" : ""}" data-sub="mosaic">照片</button><button class="${sub === "timeline" ? "on" : ""}" data-sub="timeline">時間軸</button><button data-mode="map">地圖</button></div>
+            <button class="rb glassy${S.food ? " on" : ""}" data-food aria-label="只看美食">🍴</button></div>
+        </section>
+        <div class="pad">${dpills(S)}<div class="mstrip">${MEMO.html.dayStrip(S.day)}</div>${body}</div>`;
+    },
+    map(S) {
+      const d = day(S);
+      return `<div class="mapfull">${S.list.length ? `<div id="fmap"></div>` : `<div style="padding:150px 14px">${empty}</div>`}
+        <div class="mtop"><div class="row"><button class="rb" data-mode="day" aria-label="返回">←</button><div class="ttl">D${d.day} · ${esc(d.title)}</div><button class="rb${S.food ? " on" : ""}" data-food aria-label="只看美食">🍴</button></div>${dpills(S)}</div>
+        ${S.list.length ? `<div class="mdeck" id="mdeck" data-scroll="x">${S.list.map((s, i) => `<div class="md${s.food ? " food" : ""}" data-pick="${i}" style="background-image:url('${s.p.src}')">
+          <span class="n">${s.no}</span><div class="cap"><small>${s.time} · ${esc(s.p.label)}</small><b>${esc(s.place)}</b></div>
+          <a href="${M.mapsLink(s.p)}" target="_blank" rel="noopener" aria-label="導航">↗</a></div>`).join("")}</div>` : ""}</div>`;
+    },
+    memo(S) {
+      const tabs = [["packing", "必帶"], ["res", "預約"], ["hotels", "住宿"], ["flights", "機票"]];
+      const cover = { packing: "四季彩之丘", res: "函館朝市 駅二市場", hotels: "AMS TOWER", flights: "新千歲機場" }[MEMO.tab];
+      let body;
+      if (MEMO.tab === "flights") body = MEMO.data.flights.map((f) => {
+        const img = M.place(f.dir === "去程" ? "函館山" : "新千歲機場").src;
+        const v = (x) => (x ? esc(x) : `<span class="m-blank">待填</span>`);
+        return `<article class="tk"><div class="ph" style="background-image:url('${img}')"><span class="dir glassy">${f.dir} · ${f.date.slice(5)}</span>
+          <div class="route"><div><b>${codeOf(f.from) || "—"}</b><small>${esc(f.from.replace(/\b[A-Z]{3}\b/, "")) || "出發地待填"}</small></div><span class="pl">- - ✈ - -</span><div class="r"><b>${codeOf(f.to) || "—"}</b><small>${esc(f.to.replace(/\b[A-Z]{3}\b/, "")) || "目的地待填"}</small></div></div></div>
+          <div class="body"><div><small>航班</small><b>${v(f.no)}</b></div><div><small>起飛</small><b>${v(f.dep)}</b></div><div><small>訂位代號</small><b>${v(f.pnr)}</b></div><div><small>座位</small><b>${v(f.seat)}</b></div></div>
+          <p class="note">${esc(f.note)}</p><button class="edit" data-medit="flights:${f.id}">編輯航班</button></article>`;
+      }).join("");
+      else if (MEMO.tab === "res") {
+        body = `<p class="m-hint">點狀態切換：未預約 → 已預約 → 不需預約</p><div class="rgrid">${MEMO.data.reservations.map((r) =>
+          `<div class="rt" style="background-image:url('${M.place(r.place).src}')">${MEMO.badge(r.day, r.place)}<button class="m-edit" data-medit="reservations:${esc(r.id)}">✎</button>
+            <div class="cap"><small>D${r.day} · ${r.date.slice(5)} ${r.time} · ${r.type}${r.conf ? ` · #${esc(r.conf)}` : ""}</small><b>${esc(r.place)}</b></div></div>`).join("")}</div>`;
+      } else body = MEMO.html.body();
+      return `<section class="hero mid" style="background-image:url('${M.place(cover).src}')">
+          <div class="topbar"><span></span><span class="word">TRIP NOTES</span>${bell()}</div>
+          <div class="big" style="bottom:80px"><small>必帶物品 · 預約 · 住宿 · 機票</small><h1>備忘錄</h1></div>
+          <div class="htabs glassy">${tabs.map(([k, l]) => `<button class="${MEMO.tab === k ? "on" : ""}" data-mtab="${k}">${l}</button>`).join("")}</div>
+        </section><div class="pad memo" style="padding-top:12px">${body}<button class="m-reset" data-mreset>清除我的備忘</button></div>`;
+    }
+  };
+
+  function detail(s, S) {
+    const d = day(S), r = MEMO.resFor(S.day, s.place);
+    return `<div class="full"><div class="ph" style="background-image:url('${s.p.src}')"><button class="rb glassy back" data-close aria-label="返回">←</button>
+        <div class="ttl"><small>Day ${d.day} · No.${s.no} · ${esc(s.p.label)}</small><h2>${esc(s.place)}</h2></div></div>
+      <div class="in"><div class="stats"><div><small>抵達</small><b>${s.time}</b></div><div><small>停留</small><b>${M.stay(s.stay)}</b></div><div><small>距上一站</small><b>${s.no > 1 ? M.fmtKm(s.leg) : "出發"}</b></div></div>
+        ${r ? `<div class="resv"><span>🍽 ${r.type}預約${r.conf ? ` · #${esc(r.conf)}` : ""}</span>${MEMO.badge(S.day, s.place)}<button class="m-edit" data-medit="reservations:${esc(r.id)}">✎</button></div>` : ""}
+        <p>${esc(s.p.blurb)}</p><a class="cta" href="${M.mapsLink(s.p)}" target="_blank" rel="noopener">導航前往<i>↗</i></a></div></div>`;
+  }
+
+  function after(S) {
+    document.querySelectorAll("[data-row]").forEach((row) => {
+      const on = row.querySelector(".on");
+      if (on) row.scrollLeft = on.getBoundingClientRect().left - row.getBoundingClientRect().left + row.scrollLeft - 12;
+    });
+    const deck = $("mdeck");
+    if (!deck) return;
+    let tick = null;
+    deck.addEventListener("scroll", () => {
+      clearTimeout(tick);
+      tick = setTimeout(() => {
+        const mid = deck.getBoundingClientRect().left + deck.clientWidth / 2;
+        let best = 0, bd = 1e9;
+        deck.querySelectorAll(".md").forEach((c, i) => { const r = c.getBoundingClientRect(), dd = Math.abs(r.left + r.width / 2 - mid); if (dd < bd) { bd = dd; best = i; } });
+        if (best === S.idx) return;
+        S.idx = best;
+        deck.querySelectorAll(".md").forEach((c, i) => c.classList.toggle("on", i === best));
+        if (S.map) S.map.focus(best);
+      }, 90);
+    });
+  }
+
+  const f = Fuse({ app: $("app"), stage: $("stage"), sheet: $("sheet"), modes: ["home", "day", "map", "memo"], views, detail, after,
+    mapOpt: { line: "#17211c", dash: "1 8" } });
+  MEMO.sheet = $("sheet");
+  MEMO.rerender = f.render;
+
+  // memo tabs inside the hero must re-render this page (memo.js re-renders only without data-mode)
+  document.addEventListener("click", (e) => {
+    const t = e.target.closest("[data-goday],[data-sub]");
+    if (!t) return;
+    e.stopPropagation();
+    const S = f.S;
+    if (t.dataset.goday) { S.day = +t.dataset.goday; S.idx = 0; S.mode = "day"; }
+    if (t.dataset.sub) sub = t.dataset.sub;
+    f.render();
+    $("stage").scrollTop = 0;
+  }, true);
+
+  const H = new URLSearchParams(location.hash.slice(1));
+  if (H.get("sub")) sub = H.get("sub");
+  if (H.get("tab")) MEMO.tab = H.get("tab");
+  f.render();
+})();
+</script>
+</body>
+</html>

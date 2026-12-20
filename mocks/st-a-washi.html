@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<base href="../" />
+<title>整體風格 A · 和紙 Editorial</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;700&family=Noto+Sans+TC:wght@400;500;700;900&family=Cormorant+Garamond:ital,wght@1,500;1,600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css" />
+<link rel="stylesheet" href="mocks/st-base.css" />
+<style>
+/* A · 和紙 Editorial：暖白紙感、墨色、朱紅點綴、襯線字 */
+:root { --bg: #f4efe6; --card: #fffcf6; --ink: #2a2420; --mute: #8c8279; --line: #e2d9cb; --acc: #b8452e; --acc-soft: #f1ddd3;
+  --sans: "Noto Sans TC", "Inter", sans-serif; --serif: "Noto Serif TC", serif; --num: "Cormorant Garamond", serif; --route: #b8452e;
+  --tiles: sepia(.25) grayscale(.6) contrast(.95) brightness(1.04); }
+.brand small { font-size: 10px; letter-spacing: 4px; color: var(--mute); font-weight: 600; }
+.brand h1 { font-family: var(--serif); font-size: 25px; font-weight: 700; letter-spacing: 1px; }
+.bell { border: 1px solid var(--line); border-radius: 50%; background: var(--card); }
+.bell i { background: var(--acc); color: #fff; }
+.dp { padding: 6px 8px 5px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); }
+.dp b { font-family: var(--num); font-style: italic; font-size: 22px; font-weight: 600; line-height: 1; }
+.dp span { font-size: 10px; color: var(--mute); }
+.dp.on { background: var(--ink); border-color: var(--ink); color: var(--card); } .dp.on span { color: #c9beb2; }
+.dp.all { background: var(--acc-soft); border-color: var(--acc-soft); color: var(--acc); }
+.dp.all.on { background: var(--acc); color: #fff; } .dp.all.on span { color: #f6d5ca; }
+.dline h2 { font-family: var(--serif); font-size: 19px; } .dline p { font-size: 11.5px; color: var(--mute); }
+.tog { border: 1px solid var(--line); border-radius: 99px; padding: 2px; background: var(--card); }
+.tog button { padding: 6px 12px; border-radius: 99px; font-size: 12px; color: var(--mute); } .tog button.on { background: var(--ink); color: var(--card); }
+.chip { border: 1px solid var(--line); background: var(--card); border-radius: 99px; padding: 6px 11px; font-size: 11.5px; }
+.pc { border-radius: 6px; border: 6px solid var(--card); box-shadow: 0 12px 26px -18px rgba(60,40,20,.6); }
+.pc-tag { background: var(--card); color: var(--ink); font-family: var(--serif); font-size: 11px; letter-spacing: 2px; padding: 4px 10px; }
+.pc.food .pc-tag { background: var(--acc); color: #fff; }
+.pc-no { font-family: var(--num); font-style: italic; font-size: 30px; line-height: 1; }
+.pc-cap h3 { font-family: var(--serif); font-size: 21px; } .pc-time b { font-family: var(--num); font-size: 24px; font-weight: 600; } .pc-time small { font-size: 11px; opacity: .85; }
+.tdot { border: 2px solid var(--acc); background: var(--bg); } .tr.food .tdot { background: var(--acc); }
+.tc { background: var(--card); border: 1px solid var(--line); border-radius: 10px; } .tc .th { border-radius: 6px; }
+.tc small { font-size: 10.5px; color: var(--acc); letter-spacing: 1px; } .tc b { font-family: var(--serif); font-size: 15px; }
+.gc { border-radius: 6px; border: 5px solid var(--card); box-shadow: 0 10px 20px -16px rgba(60,40,20,.6); }
+.gn { font-family: var(--num); font-style: italic; font-size: 36px; line-height: 1; font-weight: 600; }
+.gt b { font-family: var(--serif); font-size: 14.5px; } .gt small { font-size: 10.5px; opacity: .85; }
+.fcity { gap: 16px; border-bottom: 1px solid var(--line); padding-bottom: 0; }
+.fcity button { padding: 8px 0 10px; font-family: var(--serif); font-size: 15px; color: var(--mute); border-bottom: 2px solid transparent; }
+.fcity button.on { color: var(--ink); border-color: var(--acc); }
+.fsec h3 { font-family: var(--serif); font-size: 21px; display: flex; align-items: center; gap: 10px; }
+.fsec h3::after { content: ""; flex: 1; border-top: 1px solid var(--line); }
+.fsh b { font-family: var(--num); font-style: italic; font-size: 22px; color: var(--acc); } .fsh span { font-size: 13.5px; font-weight: 700; } .fsh small { font-size: 11px; color: var(--mute); }
+.ft { border-radius: 6px; border: 4px solid var(--card); }
+.fr { background: var(--card); color: var(--ink); font-size: 10.5px; padding: 2px 8px; letter-spacing: 1px; } .ft.main .fr { background: var(--acc); color: #fff; }
+.fc b { font-family: var(--serif); font-size: 14px; } .fc small { font-size: 10.5px; opacity: .85; }
+.ft.nop { background: var(--acc-soft); color: var(--ink); }
+.ntabs { border-bottom: 1px solid var(--line); }
+.ntabs button { padding: 12px 0; font-family: var(--serif); font-size: 15px; color: var(--mute); border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.ntabs button.on { color: var(--ink); border-color: var(--ink); }
+.ncat span { border: 1px solid var(--line); border-radius: 99px; padding: 7px 12px; font-size: 12px; background: var(--card); } .ncat span.on { background: var(--ink); color: var(--card); border-color: var(--ink); }
+.bday { background: var(--card); border: 1px solid var(--line); border-radius: 8px; }
+.bban b { font-family: var(--num); font-style: italic; font-size: 34px; font-weight: 600; line-height: 1; } .bban span { font-size: 11px; } .bban h3 { font-family: var(--serif); font-size: 15px; }
+.brows { padding: 0 14px; } .br + .br { border-top: 1px solid var(--line); }
+.br i { border: 1px solid var(--line); border-radius: 50%; } .br b { font-size: 13.5px; } .br small { font-size: 11.5px; color: var(--mute); }
+.mtop { background: linear-gradient(180deg, var(--bg) 65%, rgba(244,239,230,0)); } .mt b { font-family: var(--serif); font-size: 18px; } .mt small { font-size: 11.5px; color: var(--mute); }
+.mini { background: var(--card); border: 1px solid var(--line); border-radius: 8px; } .mini > span { border-radius: 4px; } .mini small { font-size: 11px; color: var(--mute); }
+.pin { background: var(--acc); color: #fff; box-shadow: 0 0 0 2px var(--card); }
+.tb { left: 0; right: 0; bottom: 0; background: var(--card); border-top: 1px solid var(--line); padding: 8px 12px 18px; }
+.tb button { flex: 1; gap: 3px; color: var(--mute); } .tb button span { font-size: 10.5px; letter-spacing: 1px; } .tb button.on { color: var(--acc); }
+/* 必帶：帳冊 ledger */
+.ledger { background: var(--card); border: 1px solid var(--line); border-radius: 4px; padding: 22px 18px 18px; box-shadow: 0 14px 30px -24px rgba(60,40,20,.7);
+  background-image: linear-gradient(90deg, transparent 52px, rgba(184,69,46,.25) 52px, rgba(184,69,46,.25) 53px, transparent 53px); }
+.lhd { display: flex; justify-content: space-between; align-items: flex-start; padding-left: 50px; }
+.lhd small { font-size: 10px; letter-spacing: 4px; color: var(--mute); }
+.lhd h2 { margin: 4px 0 0; font-family: var(--serif); font-size: 28px; line-height: 1.2; }
+.stamp { width: 82px; height: 82px; border-radius: 50%; border: 2px solid var(--acc); color: var(--acc); display: grid; place-items: center; align-content: center; transform: rotate(-10deg); font-size: 10px; letter-spacing: 2px; }
+.stamp b { font-family: var(--num); font-style: italic; font-size: 34px; line-height: .9; letter-spacing: 0; }
+.lsub { margin: 10px 0 14px 50px; font-size: 12px; color: var(--mute); }
+.lsec { display: grid; grid-template-columns: 50px 1fr; border-top: 1px solid var(--ink); padding: 10px 0 4px; }
+.lcat { display: flex; flex-direction: column; align-items: center; gap: 4px; font-family: var(--serif); font-size: 14px; font-weight: 700; writing-mode: vertical-rl; text-orientation: upright; letter-spacing: 4px; padding-right: 6px; }
+.lcat span { font-family: var(--num); font-style: italic; font-size: 22px; color: var(--acc); writing-mode: horizontal-tb; letter-spacing: 0; }
+.ledger li { padding: 9px 0 9px 6px; border-bottom: 1px dotted #cfc4b4; font-size: 14.5px; font-family: var(--serif); }
+.ledger li:last-child { border-bottom: 0; }
+.lfoot { text-align: center; font-family: var(--num); font-style: italic; color: var(--mute); margin: 14px 0 0; font-size: 15px; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>window.ST = { pack: "ledger" };</script>
+<script src="vendor/leaflet/leaflet.js"></script>
+<script src="js/data.js"></script>
+<script src="mocks/nf.js"></script>
+<script src="mocks/st.js"></script>
+</body>
+</html>

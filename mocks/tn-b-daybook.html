@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<base href="../" />
+<title>Trip Notes B · 行程手帳 Day Book</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="mocks/nf.css" />
+<style>
+  .sticky { position: sticky; top: 0; z-index: 20; margin: 12px -18px 0; padding: 10px 18px 10px; background: rgba(238,240,242,.94); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+  .dindex { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 8px -18px 0; padding: 0 18px; }
+  .dindex::-webkit-scrollbar { display: none; }
+  .dindex a { flex: 0 0 44px; height: 44px; border-radius: 13px; background: center/cover; position: relative; overflow: hidden; color: #fff; text-decoration: none; font-family: var(--display); font-size: 17px; display: grid; place-items: end start; padding: 3px 6px; }
+  .dindex a::before { content: ""; position: absolute; inset: 0; background: rgba(0,0,0,.35); }
+  .dindex a span { position: relative; }
+  .pre { background: var(--card); border-radius: 22px; padding: 14px 16px; margin: 14px 0 18px; }
+  .pre h3 { margin: 0 0 8px; font-size: 15px; display: flex; justify-content: space-between; }
+  .pre h3 small { font-size: 11.5px; color: var(--mute); font-weight: 600; }
+  .pre .g { display: flex; gap: 8px; margin-bottom: 6px; font-size: 12.5px; line-height: 1.5; }
+  .pre .g b { flex: 0 0 34px; color: var(--mute); font-weight: 700; }
+  .day { margin-bottom: 18px; scroll-margin-top: 130px; animation: rise .4s both; }
+  .ban { position: relative; height: 128px; border-radius: 24px 24px 0 0; overflow: hidden; color: #fff; background: center/cover; }
+  .ban::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.1), rgba(0,0,0,.65)); }
+  .ban > * { position: absolute; z-index: 1; }
+  .ban b { left: 16px; bottom: 34px; font-family: var(--display); font-size: 40px; font-weight: 400; line-height: 1; }
+  .ban h3 { left: 16px; right: 16px; bottom: 10px; margin: 0; font-size: 16px; }
+  .ban em { right: 14px; top: 12px; font-style: normal; font-size: 11.5px; font-weight: 700; background: rgba(255,255,255,.22); backdrop-filter: blur(8px); padding: 4px 10px; border-radius: 99px; }
+  .rows { background: var(--card); border-radius: 0 0 24px 24px; padding: 4px 14px 6px; }
+  .r { display: flex; gap: 12px; align-items: center; padding: 10px 0; border-top: 1px solid var(--bg); }
+  .r:first-child { border-top: 0; }
+  .r i { font-style: normal; flex: 0 0 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; font-size: 16px; background: var(--bg); }
+  .r[data-cat="move"] i { background: #fde3de; } .r[data-cat="stay"] i { background: #e2ebf3; } .r[data-cat="res"] i { background: #fff1e6; } .r[data-cat="food"] i { background: #fbe9d7; }
+  .r div { flex: 1; min-width: 0; }
+  .r b { display: block; font-size: 13.5px; }
+  .r small { display: block; font-size: 11.5px; color: var(--mute); line-height: 1.4; }
+  .r .ph { flex: 0 0 40px; height: 40px; border-radius: 11px; }
+  .none { padding: 12px 0; font-size: 12.5px; color: var(--mute); }
+  .hide { display: none !important; }
+</style>
+</head>
+<body>
+<div class="phone"><div class="scroll" id="sc"><div class="pad" id="root"></div></div><div id="bar"></div></div>
+<script src="js/data.js"></script>
+<script src="mocks/nf.js"></script>
+<script>
+NF.ready.then((N) => {
+  const { TRIP, esc, place, badge, memo, dayCover } = N;
+  const cats = [["all", "全部"], ["move", "✈ 交通"], ["stay", "🛏 住宿"], ["res", "📌 預約"], ["food", "🍽 餐食"]];
+  const pk = memo("packing");
+  const daysHtml = TRIP.days.map((d) => {
+    const rows = [];
+    N.flightsOn(d.day).forEach((f) => rows.push(["move", "✈", `${f.direction}${f.flightNo ? " · " + f.flightNo : ""}`, `${f.from || "出發地"} → ${f.to || "目的地"}${f.note ? "。" + f.note : ""}`, f.bookingRef ? "" : `<span class="status st-todo">待補</span>`]));
+    const out = N.checkoutOn(d.day), h = N.hotelOn(d.day);
+    if (out && (!h || h.name !== out.name)) rows.push(["stay", "🧳", "退房", out.name, ""]);
+    if (h) rows.push(["stay", "🛏", h.checkIn === d.date ? "入住" : "續住", h.name, h.checkIn === d.date ? `<span class="ph" style="background-image:url('${place(h.name).photo}')"></span>` : ""]);
+    N.chartersOn(d.day).forEach((c) => rows.push(["move", "🚐", "包車", `${c.company || c.title}${c.pickupTime ? " · " + c.pickupTime + " 接" : ""}`, ""]));
+    N.resOn(d.day).forEach((r) => rows.push(["res", "📌", r.place, `${r.type} · ${r.time}`, badge(r)]));
+    const md = N.mealDay(d.day);
+    if (md && md.meals.length) md.meals.forEach((m) => { const mo = N.mainOptions(m), bk = m.options.length - mo.length;
+      rows.push(["food", N.SLOT_ICON[m.slot] || "🍽", `${m.slot} · ${mo.length ? mo.map((o) => o.name).join("／") : "尚未決定"}`, bk ? `備案 ${bk}：${m.options.filter((o) => !mo.includes(o)).map((o) => o.name).join("、")}` : "尚無備案", ""]); });
+    else if (md && md.note) rows.push(["food", "🍽", "餐食", md.note, ""]);
+    return `<section class="day" id="d${d.day}"><div class="ban" style="background-image:url('${dayCover(d)}')"><em>${d.date.slice(5)} 週${d.weekday}</em><b>DAY ${d.day}</b><h3>${esc(d.title)}</h3></div>
+      <div class="rows">${rows.map(([c, ic, t, s, x]) => `<div class="r" data-cat="${c}"><i>${ic}</i><div><b>${esc(t)}</b><small>${esc(s)}</small></div>${x}</div>`).join("")}<div class="none hide">這天沒有這類備忘</div></div></section>`;
+  }).join("");
+  document.getElementById("root").innerHTML = `
+    <div class="kicker">TRIP NOTES</div><h1 class="big">DAY BOOK</h1>
+    <div class="sticky"><div class="pillrow">${cats.map(([k, l], i) => `<button class="pill${i ? "" : " on"}" data-c="${k}">${l}</button>`).join("")}</div>
+      <div class="dindex">${TRIP.days.map((d) => `<a href="#d${d.day}" style="background-image:url('${dayCover(d)}')"><span>D${d.day}</span></a>`).join("")}</div></div>
+    <div class="pre"><h3>出發前 · 必帶物品 <small>${pk.reduce((n, g) => n + g.items.length, 0)} 項</small></h3>
+      ${pk.map((g) => `<div class="g"><b>${esc(g.category)}</b><span>${g.items.map(esc).join("、")}</span></div>`).join("")}</div>
+    ${daysHtml}`;
+  document.getElementById("bar").innerHTML = N.tabbar("memo");
+  document.querySelectorAll("[data-c]").forEach((b) => b.onclick = () => {
+    document.querySelectorAll("[data-c]").forEach((x) => x.classList.toggle("on", x === b));
+    const c = b.dataset.c;
+    document.querySelector(".pre").classList.toggle("hide", c !== "all");
+    document.querySelectorAll(".day").forEach((sec) => {
+      let n = 0;
+      sec.querySelectorAll(".r").forEach((r) => { const ok = c === "all" || r.dataset.cat === c; r.classList.toggle("hide", !ok); n += ok; });
+      sec.querySelector(".none").classList.toggle("hide", n > 0);
+    });
+  });
+  document.querySelectorAll(".dindex a").forEach((a) => a.onclick = (e) => { e.preventDefault(); document.querySelector(a.getAttribute("href")).scrollIntoView({ behavior: "smooth" }); });
+});
+</script>
+</body>
+</html>

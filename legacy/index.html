@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1"
+    />
+    <meta name="theme-color" content="#eef0f2" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <title>旅圖 · 北海道10日</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="vendor/leaflet/leaflet.css" />
+    <link rel="stylesheet" href="css/style.css?v=photo10" />
+  </head>
+  <body>
+    <div class="app" id="shell">
+      <section class="splash" id="splash">
+        <div class="splash-bg" id="splashBg"></div>
+        <div class="seal" aria-hidden="true">✳</div>
+        <div class="splash-word">HOKKAIDO</div>
+        <p class="splash-kicker">Welcome to 北海道 · 冬日10日</p>
+        <h1>Your Winter Route<br />Starts Here</h1>
+        <p class="splash-copy" id="splashCopy"></p>
+        <button class="splash-go" id="startBrowse" type="button">Let's start</button>
+      </section>
+
+      <div class="scroll" id="scroll">
+        <header class="head">
+          <button class="avatar" id="tripSwitch" type="button" aria-label="選擇行程"></button>
+          <div class="title">DISCOVER<small>HOKKAIDO · 10 DAYS</small></div>
+          <button class="circle" id="foodJump" type="button" aria-label="只看美食">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M7 3v8m-3-8v5a3 3 0 0 0 6 0V3M7 11v10M17 3c-2 2-3 5-3 8h3v10" />
+            </svg>
+          </button>
+        </header>
+        <div id="app"></div>
+      </div>
+
+      <nav class="tabbar" id="tabbar" aria-label="瀏覽模式">
+        <button class="is-active" type="button" data-mode="photo" aria-label="照片">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <circle cx="12" cy="12" r="9" />
+            <path d="m15.5 8.5-2 5-5 2 2-5z" />
+          </svg>
+        </button>
+        <button type="button" data-mode="timeline" aria-label="時間軸">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M8 6h12M8 12h12M8 18h12" />
+            <circle cx="4" cy="6" r="1.2" />
+            <circle cx="4" cy="12" r="1.2" />
+            <circle cx="4" cy="18" r="1.2" />
+          </svg>
+        </button>
+        <button type="button" data-mode="map" aria-label="地圖">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="m9 4-6 2.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z" />
+            <path d="M9 4v13.5M15 6.5V20" />
+          </svg>
+        </button>
+        <button type="button" data-mode="food" aria-label="美食">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M7 3v8m-3-8v5a3 3 0 0 0 6 0V3M7 11v10M17 3c-2 2-3 5-3 8h3v10" />
+          </svg>
+        </button>
+      </nav>
+    </div>
+
+    <div class="sheet" id="tripSheet" hidden>
+      <div class="sheet-card">
+        <p class="eyebrow">MY TRIPS</p>
+        <h2>選擇行程</h2>
+        <div id="tripList"></div>
+        <a class="mock-link" href="mocks/index.html">查看三組 UI Mock</a>
+        <button class="solid-btn" id="closeSheet" type="button">關閉</button>
+      </div>
+    </div>
+
+    <div class="sheet" id="placeSheet" hidden>
+      <div class="sheet-card place-sheet" id="placeSheetCard"></div>
+    </div>
+
+    <script src="vendor/leaflet/leaflet.js"></script>
+    <script src="js/data.js?v=photo10"></script>
+    <script src="js/app.js?v=photo10"></script>
+  </body>
+</html>
