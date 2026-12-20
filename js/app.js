@@ -5,7 +5,6 @@
 
   const DATA = window.TRAVEL_APP;
   const TRIP = DATA.trips.find((t) => t.id === DATA.activeTripId) || DATA.trips[0];
-  const STORY_MS = 6500;
   const KIND = { food: "🍴", view: "⛰", stay: "🛏", move: "✈" };
   const STATUS = { todo: ["未預約", "st-todo"], done: ["已預約", "st-done"], none: ["不需預約", "st-none"] };
   const SLOT_ICON = { "早餐": "🌅", "早午餐": "🥐", "午餐": "🍱", "下午茶": "🍰", "晚餐": "🌙", "宵夜": "🏮" };
@@ -226,38 +225,17 @@
       if (!S.list.length) body = emptyFood;
       else if (S.sub === "cards") body = `<div class="cards">${S.list.map((s, i) => `
         ${i > 0 && !S.food ? `<div class="legline">↓ 直線 ${fmtKm(s.leg)}</div>` : ""}
-        <button class="card" data-story="${i}" style="background-image:url('${s.p.photo}');--d:${i * 50}ms">
+        <button class="card" data-detail="${i}" style="background-image:url('${s.p.photo}');--d:${i * 50}ms">
           ${tag(s)}${resFor(S.day, s.place) ? `<span class="cres">${resBadge(S.day, s.place)}</span>` : ""}
-          <span class="no">STOP ${pad2(s.no)}</span><span class="play" aria-hidden="true">▶</span>
+          <span class="no">STOP ${pad2(s.no)}</span><span class="go" aria-hidden="true">›</span>
           <div class="bottom"><div><h3>${esc(s.place)}</h3><p>${esc(s.p.blurb)}</p></div><div class="time"><b>${s.time}</b><span>${stay(s.stay)}</span></div></div>
         </button>`).join("")}</div>`;
       else body = S.list.map((s, i) => `
         <div class="row${s.food ? " food" : ""}" style="--d:${i * 40}ms"><div class="t">${s.time}<small>${stay(s.stay)}</small></div>
           <div class="body">${i > 0 && !S.food ? `<div class="leg">↓ 直線 ${fmtKm(s.leg)}</div>` : ""}
-            <button class="tile" data-story="${i}"><div class="thumb" style="background-image:url('${s.p.photo}')"></div>
+            <button class="tile" data-detail="${i}"><div class="thumb" style="background-image:url('${s.p.photo}')"></div>
             <div><span class="k${s.food ? " food" : ""}">${esc(s.p.label)}</span> ${resBadge(S.day, s.place)}<h4>${esc(s.place)}</h4><p>${esc(s.p.blurb)}</p></div></button></div></div>`).join("");
       return `<div class="pad">${topfix(header() + dayPills() + dayHead())}${body}</div>`;
-    },
-
-    story() {
-      const d = dayOf(S.day), s = S.list[S.idx];
-      const dock = `<div class="sdock" data-row>${TRIP.days.map((x) => `<button class="dt${x.day === S.day ? " on" : ""}${S.food && !foodCount(x.day) ? " off" : ""}" data-day="${x.day}" style="background-image:url('${dayCover(x)}')">
-        ${foodCount(x.day) ? "<i></i>" : ""}<b>D${x.day}</b><span>${x.date.slice(5)}</span></button>`).join("")}</div>`;
-      if (!s) return `<div class="story">${emptyFood}${dock}</div>`;
-      return `<div class="story" style="--story-ms:${STORY_MS}ms">
-        <div class="sph" style="background-image:url('${s.p.photo}')"></div>
-        <div class="sbar">${S.list.map((x, i) => `<i class="${i < S.idx ? "done" : i === S.idx ? "now" : ""}${x.food ? " food" : ""}"><b></b></i>`).join("")}</div>
-        <div class="stop-bar"><span class="who" style="background-image:url('${dayCover(d)}')"></span>
-          <span class="lbl">D${d.day} · ${esc(d.title)}<small>${d.date.slice(5)} 週${d.weekday}</small></span>
-          <span class="cnt">${pad2(S.idx + 1)} / ${pad2(S.list.length)}</span>
-          <button class="x" data-mode="photo" aria-label="關閉故事">✕</button></div>
-        <button class="tz l" data-step="-1" aria-label="上一站"></button><button class="tz r" data-step="1" aria-label="下一站"></button>
-        <div class="scap">
-          <div class="pills">${tag(s)}<span class="glass">${s.time} · ${stay(s.stay)}</span>${resBadge(S.day, s.place)}</div>
-          <h1 class="${isLatin(s.place) ? "" : "zh"}">${esc(s.place)}</h1>
-          <p>${esc(s.p.blurb)}${s.no > 1 ? `　· 距上一站直線 ${fmtKm(s.leg)}` : ""}</p>
-          <div class="acts"><button class="sbtn solid" data-detail="${S.idx}">看詳情</button><a class="sbtn" href="${mapsLink(s.p)}" target="_blank" rel="noopener">導航 ↗</a></div>
-        </div>${dock}</div>`;
     },
 
     map() {
@@ -445,11 +423,15 @@
     return `<section class="staycard"><div class="sch"><div><span class="kick">STAYS</span><b>住宿時間軸</b></div><small>${night.filter((v) => v >= 0).length} / ${NN} 晚 · ${hs.length} 間</small></div>
       <div class="stl" style="--nn:${NN}">${tonight >= 0 ? `<em class="tonight" style="left:${((tonight + 0.5) / NN) * 100}%">今晚</em>` : ""}
         <div class="sgrid">${bars}</div><div class="sticks">${ticks}</div></div>
-      <div class="srows">${hs.map((h, i) => { const st = at(h.checkIn), n = nightsOf(h);
-        return `<button class="srow" data-open="hotel:${i}"><span class="ph" style="background-image:url('${place(h.name).photo}')"><i class="${STAY_TINT[i % 3]}"></i></span>
-          <span class="tx"><b>${esc(h.name)}</b><small>${md(h.checkIn)} → ${md(h.checkOut)}</small>
-            <span class="dots">${night.map((_, k) => `<i class="${k >= st && k < st + n ? STAY_TINT[i % 3] : ""}"></i>`).join("")}</span></span>
-          <span class="nn"><b>${n}</b><small>晚</small></span></button>`; }).join("")}</div></section>`;
+      </section>
+      <div class="hlist">${hs.map((h, i) => { const n = nightsOf(h), tint = STAY_TINT[i % 3], wd = (date) => { const d = TRIP.days[at(date)]; return d ? "週" + d.weekday : ""; };
+        return `<article class="hcard" data-open="hotel:${i}">
+          <div class="hch"><i class="${tint}">${i + 1}</i><div><b>${esc(h.name)}</b><small>${esc([h.alias, h.platform].filter(Boolean).join(" · ")) || "&nbsp;"}</small></div><span class="nn"><b>${n}</b><small>晚</small></span></div>
+          <div class="hio"><div><small>入住</small><b>${esc(h.checkIn.slice(5).replace("/", "."))}</b><em>${wd(h.checkIn)}${h.checkInTime ? " · " + esc(h.checkInTime) + " 後" : ""}</em></div><i>→</i>
+            <div><small>退房</small><b>${esc(h.checkOut.slice(5).replace("/", "."))}</b><em>${wd(h.checkOut)}${h.checkOutTime ? " · " + esc(h.checkOutTime) + " 前" : ""}</em></div></div>
+          ${h.address ? `<p class="haddr"><span>📍</span>${esc(h.address)}</p>` : `<p class="haddr none"><span>📍</span>地址待補</p>`}
+          ${h.todo ? `<p class="htd"><b>入住前要做</b>${esc(h.todo)}</p>` : ""}
+          <div class="hbtns">${h.url ? `<a href="${esc(h.url)}" target="_blank" rel="noopener">房源頁面 ↗</a>` : ""}<a href="${esc(h.mapUrl || mapsLink(place(h.name)))}" target="_blank" rel="noopener">地圖 ↗</a><span>詳細 ›</span></div></article>`; }).join("")}</div>`;
   }
   let BOOK_TOP = ""; // 行程手帳的分類 tag 與日期索引，放在 Notes 上方固定區
   function bookView() {
@@ -461,8 +443,7 @@
     const shown = all.map(([d, rows]) => [d, rows.filter((r) => r.cat === S.cat)]).filter(([, r]) => r.length);
     const looseHtml = loose.length && S.cat === "all" ? `<section class="bkloose"><h4>🚐 未排日期的包車</h4><p>在 memo.json 的 days 填入天數，就會出現在對應的日期</p>${loose.map((c) => charterTicket(c, memo("charters").indexOf(c))).join("")}</section>` : "";
     const sticky = "";
-    BOOK_TOP = `<div class="bksticky">${S.cat === "flight" || S.cat === "charter" || S.cat === "res" ? "" : `
-        <div class="dindex" data-row>${TRIP.days.map((d) => `<button data-jumpto="${d.day}" class="${shown.some(([x]) => x.day === d.day) ? "" : "off"}" style="background-image:url('${dayCover(d)}')"><span>D${d.day}</span></button>`).join("")}</div>`}</div>`;
+    BOOK_TOP = "";
     if (S.cat === "res") return `${lead("RESERVATIONS", "預約", "點卡片看人數、時間與備註")}${sticky}${resView()}`;
     // 機票、包車：直接列票卡，不用每日照片封面
     if (S.cat === "flight" || S.cat === "charter") {
@@ -470,7 +451,8 @@
       return `${lead(S.cat === "flight" ? "FLIGHTS" : "CHARTER", S.cat === "flight" ? "機票" : "包車", `${list.length} 張 · 點票卡看詳細`)}${sticky}
         <div class="tixlist">${list.length ? list.join("") : `<div class="empty">還沒有${S.cat === "flight" ? "機票" : "包車"}資料</div>`}</div>`;
     }
-    return `${S.cat === "stay" ? stayTimeline() : ""}
+    if (S.cat === "stay") return stayTimeline();
+    return `
       ${sticky}
       ${looseHtml}
       ${shown.length ? shown.map(([d, rows]) => `<section class="bkday" id="bk-d${d.day}">
@@ -544,14 +526,22 @@
     return "";
   }
 
-  function detail(s) {
-    const r = resFor(S.day, s.place);
-    return `<div class="sph2" style="background-image:url('${s.p.photo}')"><button class="x" data-close aria-label="關閉">✕</button></div>
-      <div class="sin">${tag(s)}<h3>${esc(s.place)}</h3><p>${esc(s.p.blurb)}</p>
-        <div class="facts"><div><small>抵達</small><b>${s.time}</b></div><div><small>停留</small><b>${stay(s.stay)}</b></div><div><small>順序</small><b>第 ${s.no} 站</b></div></div>
-        ${r ? `<div class="resv"><div class="top"><span>📌 ${esc(r.type)}預約</span>${badge(r)}</div>
-          <dl class="kv"><dt>人數</dt><dd>${val(r.people)}</dd><dt>預約編號</dt><dd>${val(r.bookingRef)}</dd>${r.note ? `<dt>備註</dt><dd>${esc(r.note)}</dd>` : ""}</dl>${r.url ? `<a class="rlink" href="${esc(r.url)}" target="_blank" rel="noopener">開啟預約頁面 ↗</a>` : ""}</div>` : ""}
-        <a class="btn" href="${mapsLink(s.p)}" target="_blank" rel="noopener">在 Google 地圖導航</a></div>`;
+  // 景點詳情：結合原本故事模式的大照片設計，可左右滑或按上一站／下一站
+  function detail(i) {
+    const s = S.list[i];
+    if (!s) return "";
+    const r = resFor(S.day, s.place), prev = S.list[i - 1], next = S.list[i + 1], d = dayOf(S.day);
+    return `<div class="dhero" style="background-image:url('${s.p.photo}')">
+        <div class="dbar">${S.list.map((x, j) => `<i class="${j < i ? "done" : j === i ? "now" : ""}${x.food ? " food" : ""}"></i>`).join("")}</div>
+        <div class="dcap"><span class="dno">DAY ${pad2(d.day)} · STOP ${pad2(s.no)} / ${pad2(S.list.length)}</span>
+          <h3 class="${isLatin(s.place) ? "lat" : ""}">${esc(s.place)}</h3>
+          <div class="pills">${tag(s)}<span class="glass">${s.time} · ${stay(s.stay)}</span>${r ? resBadge(S.day, s.place) : ""}</div></div></div>
+      <div class="sin"><p class="blurb">${esc(s.p.blurb)}</p>
+        <div class="facts"><div><small>抵達</small><b>${s.time}</b></div><div><small>停留</small><b>${stay(s.stay)}</b></div><div><small>距上一站</small><b>${s.no > 1 && !S.food ? fmtKm(s.leg) : "—"}</b></div></div>
+        ${r ? `<button class="resv" data-open="res:${memo("reservations").indexOf(r)}"><div class="top"><span>📌 ${esc(r.type)}預約</span>${badge(r)}</div>
+          <dl class="kv"><dt>時間</dt><dd>${val(r.time)}</dd><dt>人數</dt><dd>${val(r.people)}</dd>${r.note ? `<dt>備註</dt><dd>${esc(r.note)}</dd>` : ""}</dl><em>看預約詳細 ›</em></button>` : ""}
+        <a class="btn" href="${mapsLink(s.p)}" target="_blank" rel="noopener">在 Google 地圖導航 ↗</a>
+        <div class="dnav">${prev ? `<button data-detail="${i - 1}"><small>← 上一站</small><b>${esc(prev.place)}</b></button>` : "<span></span>"}${next ? `<button class="nx" data-detail="${i + 1}"><small>下一站 →</small><b>${esc(next.place)}</b></button>` : "<span></span>"}</div></div>`;
   }
 
   // ---------- render / control ----------
@@ -571,23 +561,35 @@
     app.dataset.mode = S.mode;
     document.querySelectorAll(".tabbar [data-mode]").forEach((b) => b.classList.toggle("on", b.dataset.mode === S.mode));
     stage.innerHTML = views[S.mode]();
+    app.classList.remove("navhide");
     stage.scrollTop = keepScroll ? y : 0;
+    lastY = stage.scrollTop;
     syncTop();
     centerRows();
     if (S.jump && S.mode === "memo") { const el = $("bk-d" + S.jump); if (el) el.scrollIntoView({ block: "start" }); }
     S.jump = 0;
     const el = $("lmap");
     if (el && S.list.length) { S.map = routeMap(el, S.list); pick(S.idx, true); }
-    if (S.mode === "story" && S.list.length) S.timer = setTimeout(() => step(1), STORY_MS);
   }
 
   // 固定區高度給錨點跳轉用；捲下去收起刊頭（有緩衝，避免在臨界值來回跳）
+  // 下方導覽列：往下捲收起、往上捲（或回到頂端）再出現
+  let lastY = 0, settleUntil = 0;
+  function syncNav() {
+    const y = stage.scrollTop, dy = y - lastY;
+    // 刊頭收起／展開時瀏覽器會自動修正捲動位置，這段時間的位移不算使用者捲動
+    if (Date.now() < settleUntil) { lastY = y; return; }
+    if (y < 40 || dy < -6) app.classList.remove("navhide");
+    else if (dy > 6) app.classList.add("navhide");
+    if (Math.abs(dy) > 6 || y < 40) lastY = y;
+  }
+  stage.addEventListener("scroll", syncNav, { passive: true });
   function syncTop() {
     const tf = stage.querySelector(".topfix");
     if (!tf) { app.classList.remove("scrolled"); return; }
     const y = stage.scrollTop, on = app.classList.contains("scrolled");
-    if (!on && y > 60) app.classList.add("scrolled");
-    else if (on && y < 8) app.classList.remove("scrolled");
+    if (!on && y > 60) { app.classList.add("scrolled"); settleUntil = Date.now() + 350; }
+    else if (on && y < 8) { app.classList.remove("scrolled"); settleUntil = Date.now() + 350; }
     stage.style.setProperty("--topH", tf.offsetHeight + "px");
   }
   stage.addEventListener("scroll", syncTop, { passive: true });
@@ -601,21 +603,11 @@
     if (box && !quiet) box.scrollTo({ left: box.scrollLeft + el.getBoundingClientRect().left - box.getBoundingClientRect().left - 12, behavior: "smooth" });
   }
 
-  function step(dir) {
-    const n = S.idx + dir;
-    if (n >= 0 && n < S.list.length) { S.idx = n; render(); return; }
-    const days = TRIP.days.filter((d) => !S.food || foodCount(d.day)).map((d) => d.day);
-    const nd = days[days.indexOf(S.day) + dir];
-    if (nd == null) return;
-    S.day = nd;
-    S.idx = dir > 0 ? 0 : stops(nd, S.food).length - 1;
-    render();
-  }
-
-  function openSheet(s) { openPanel(detail(s)); }
+  function openSheet(i) { S.didx = i; openPanel(detail(i), true); }
   // 詳細頁：滿版，上方固定標題列（標題取內容裡的 h3）
-  function openPanel(html) {
+  function openPanel(html, swap) {
     if (!html) return;
+    const wasOpen = sheet.classList.contains("open");
     clearTimeout(S.timer);
     const tmp = document.createElement("div");
     tmp.innerHTML = html;
@@ -623,14 +615,29 @@
     panel.innerHTML = `<div class="phead"><button class="pclose" data-close aria-label="關閉">←</button><b>${esc(h ? h.textContent : "")}</b><span></span></div><div class="pbody">${html}</div>`;
     panel.scrollTop = 0;
     sheet.classList.add("open");
+    // 已開著時換內容（上一站／下一站）：內容淡入，不重播整頁滑入
+    if (wasOpen && swap) { const b = panel.querySelector(".pbody"); b.classList.add("swap"); }
   }
   function closeSheet() {
     sheet.classList.remove("open");
-    if (S.mode === "story" && S.list.length) { clearTimeout(S.timer); S.timer = setTimeout(() => step(1), STORY_MS); }
+  }
+
+  // 觸感回饋（支援的手機會輕震一下）與提示訊息
+  const buzz = () => { try { navigator.vibrate && navigator.vibrate(8); } catch (_) {} };
+  let toastT = 0;
+  function toast(msg) {
+    let el = $("toast");
+    if (!el) { el = document.createElement("div"); el.id = "toast"; el.className = "toast"; el.setAttribute("role", "status"); app.appendChild(el); }
+    el.textContent = msg;
+    el.classList.remove("show"); void el.offsetWidth; el.classList.add("show");
+    clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove("show"), 1600);
   }
 
   document.addEventListener("click", (e) => {
     if (e.target === sheet) { closeSheet(); return; }
+    if (e.target.closest("button, a[href], [data-open]")) buzz();
+    if (e.target.closest("a[href]")) return; // 外部連結照常開啟，不觸發卡片
+
     const dm = e.target.closest("[data-demo]");
     if (dm) { location.hash = dm.dataset.demo ? "demo=" + dm.dataset.demo : "demo"; return; }
     const fo = e.target.closest("[data-food]");
@@ -642,17 +649,19 @@
       const [k, v] = mf.dataset.mf.split(":");
       if (k === "reset") S.mf = { slot: "all", role: "all", day: 0 };
       else S.mf[k] = k === "day" ? +v : S.mf[k] === v && v !== "all" ? "all" : v;
-      render(true); return;
+      render(true);
+      if (k === "role") toast(S.mf.role === "pick" ? "只看首選" : "顯示首選與備案");
+      return;
     }
     const av = e.target.closest("[data-allview]");
     if (av) { S.allView = av.dataset.allview; render(); return; }
     const jt = e.target.closest("[data-jumpto],[data-jumppack]");
     if (jt) { const el = $(jt.dataset.jumpto ? "bk-d" + jt.dataset.jumpto : "pk-" + jt.dataset.jumppack); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
-    const t = e.target.closest("[data-close],[data-tab],[data-cat],[data-day],[data-mode],[data-sub],[data-ffood],[data-step],[data-story],[data-pick],[data-detail]");
+    const t = e.target.closest("[data-close],[data-tab],[data-cat],[data-day],[data-mode],[data-sub],[data-ffood],[data-pick],[data-detail]");
     if (!t) return;
     const d = t.dataset;
     if (d.close != null) { closeSheet(); return; }
-    if (sheet.classList.contains("open") && !t.closest("#panel [data-close]")) sheet.classList.remove("open");
+    if (sheet.classList.contains("open") && !t.closest("#panel [data-close]") && d.detail == null) sheet.classList.remove("open");
     if (d.tab) S.memoTab = d.tab;
     if (d.cat) { S.cat = d.cat; S.memoTab = "book"; }
     if (d.jump) S.jump = +d.jump;
@@ -663,26 +672,25 @@
     if (d.mode) { S.mode = d.mode; if (S.mode !== "demo" && /^#demo/.test(location.hash)) history.replaceState(null, "", location.pathname + location.search); }
     if (d.tab || d.day || d.mode) { render(!d.mode && !!d.tab ? true : S.mode === "map" ? false : !!d.day && !d.mode); return; }
     if (d.sub) { S.sub = d.sub; if (d.sub !== "overview") S.lastSub = d.sub; render(d.sub !== "overview" && S.sub !== "overview"); return; }
-    if (d.ffood != null) { S.food = !S.food; S.idx = 0; render(true); return; }
-    if (d.step) { step(+d.step); return; }
-    if (d.story) { S.idx = +d.story; S.mode = "story"; render(); return; }
+    if (d.ffood != null) { S.food = !S.food; S.idx = 0; render(true); toast(S.food ? `🍴 只看美食 · ${S.list.length} 站` : "顯示全部行程"); return; }
     if (d.pick) { pick(+d.pick); return; }
-    if (d.detail) openSheet(S.list[+d.detail]);
+    if (d.detail != null) openSheet(+d.detail);
   });
 
+  // 詳情頁左右滑：換上一站／下一站
   let sx = null, sy = null;
-  stage.addEventListener("touchstart", (e) => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
-  stage.addEventListener("touchend", (e) => {
-    if (sx == null || S.mode !== "story") return;
+  panel.addEventListener("touchstart", (e) => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+  panel.addEventListener("touchend", (e) => {
+    if (sx == null || !panel.querySelector(".dhero")) return;
     const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
-    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) step(dx < 0 ? 1 : -1);
     sx = null;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) { const n = S.didx + (dx < 0 ? 1 : -1); if (S.list[n]) { buzz(); openSheet(n); } }
   });
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") closeSheet();
-    if (S.mode !== "story" || sheet.classList.contains("open")) return;
-    if (e.key === "ArrowRight") step(1);
-    if (e.key === "ArrowLeft") step(-1);
+    if (!sheet.classList.contains("open") || !panel.querySelector(".dhero")) return;
+    const n = S.didx + (e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0);
+    if (n !== S.didx && S.list[n]) openSheet(n);
   });
 
   // ---------- boot ----------
@@ -696,6 +704,7 @@
   else if (todayDay()) S.day = todayDay(); // 旅行中：直接開到今天
   else if (S.mode === "photo" && !H.get("sub")) S.sub = "overview"; // 不在旅行期間：開全部
   if (H.get("mode") && views[H.get("mode")]) S.mode = H.get("mode");
+  else if (H.get("mode") === "story") S.sub = "cards"; // 故事模式已移除，舊連結開首頁
   if (H.get("sub")) S.sub = H.get("sub");
   if (H.get("all")) { S.sub = "overview"; S.allView = H.get("all") === "grid" ? "grid" : "list"; }
   if (H.get("tab") === "packing") S.memoTab = "packing";

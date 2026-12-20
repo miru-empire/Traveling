@@ -1,9 +1,8 @@
 # 旅圖 Travel Atlas
 
-手機 WebView 用的旅遊行程表（J 版：A 版配色＋全螢幕故事模式）。這個頁面**只能瀏覽、不能編輯**，所有資料都從檔案讀取。
+手機 WebView 用的旅遊行程表（雜誌風）。這個頁面**只能瀏覽、不能編輯**，所有資料都從檔案讀取。
 
-- 照片／時間軸：每站都有照片，點照片卡進入故事模式。打開首頁會自動切到今天那一天；不在旅行期間就顯示「全部」
-- 故事：全螢幕照片，點左右或滑動換站，6.5 秒自動下一站，最後一站接下一天
+- 照片／時間軸：每站都有照片，點一站開詳情（大照片、預約資訊、導航），可左右滑或按上一站／下一站。打開首頁會自動切到今天那一天；不在旅行期間就顯示「全部」
 - 地圖：當日路線與站點
 - 只看美食：篩出每天的餐廳
 - 美食圖鑑：10 天所有餐廳（雜誌菜單式，首選黑標大字、備案小字），依日期、時段、首選篩選，點餐廳可開 Google 地圖（`data/meals.json`）
@@ -17,7 +16,7 @@
 python -m http.server 8080
 ```
 
-瀏覽器打開 `http://localhost:8080`。網址後面可加參數直接開到某個畫面，例如 `#mode=story&day=2`、`#mode=memo&cat=charter`（行程手帳只看包車；`cat` 可填 flight／charter／stay／res）、`#mode=memo&tab=packing`、`#mode=meals&day=2`、`#sub=overview`（首頁總覽）、`#today=2027-02-15`（模擬今天的日期，測試自動跳到當天用）、`#demo`（UI mock 列表）、`#demo=tn-a-wallet`（直接開某一版）。
+瀏覽器打開 `http://localhost:8080`。網址後面可加參數直接開到某個畫面，例如 `#day=2`、`#mode=memo&cat=charter`（行程手帳只看包車；`cat` 可填 flight／charter／stay／res）、`#mode=memo&tab=packing`、`#mode=meals&day=2`、`#sub=overview`（首頁總覽）、`#today=2027-02-15`（模擬今天的日期，測試自動跳到當天用）、`#demo`（UI mock 列表）、`#demo=tn-a-wallet`（直接開某一版）。
 
 ## 更新資料
 

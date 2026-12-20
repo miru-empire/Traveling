@@ -917,3 +917,88 @@ button.rlink { font: inherit; font-size: 12.5px; font-weight: 700; color: var(--
 .splash .splash-word { text-shadow: 0 2px 18px rgba(0,0,0,.25); }
 .tline u { position: absolute; left: 50%; top: 9px; transform: translateX(-50%); text-decoration: none; font-size: 10px; font-weight: 700; color: var(--mute); white-space: nowrap; }
 .tmeta { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 10px; }
+
+/* ---------- 下方導覽列：更小、貼近底部、往下捲自動收起 ---------- */
+:root { --nav-b: max(12px, env(safe-area-inset-bottom)); }
+.tabbar { bottom: var(--nav-b); gap: 4px; padding: 4px; background: rgba(28,28,28,.68); transition: transform .3s cubic-bezier(.3,.7,.3,1), opacity .25s; }
+.tabbar button { width: 44px; height: 44px; }
+.tabbar svg { width: 20px; height: 20px; }
+.app.navhide .tabbar { transform: translate(-50%, calc(100% + var(--nav-b) + 8px)); opacity: 0; pointer-events: none; }
+.pad { padding-bottom: 90px; }
+/* 地圖、故事模式裡在導覽列上方的東西跟著往下 */
+.mbottom { bottom: calc(var(--nav-b) + 62px); }
+.osm { bottom: calc(var(--nav-b) + 138px); }
+.sdock { bottom: calc(var(--nav-b) + 62px); }
+.scap { bottom: calc(var(--nav-b) + 148px); }
+.tz { bottom: calc(var(--nav-b) + 296px); }
+
+/* ---------- 回饋感：按壓縮放、列表按下變色、tab 彈跳、詳情頁從右滑入、提示訊息 ---------- */
+button, a.btn, .hbtns a, .hcard { transition: transform .14s cubic-bezier(.3,.7,.4,1), background-color .2s, color .2s, box-shadow .2s, filter .14s; }
+button:active, a.btn:active, .hbtns a:active { transform: scale(.95); }
+.card:active, .dcard:active, .rcard:active, .tix:active, .ftile:active, .hcard:active, button.resv:active { transform: scale(.98); filter: brightness(.95); }
+.mrow:active, .bkr:active, .arow:active, .sib:active, .adh:active, .srow:active, .democard:active, .dnav button:active { transform: none; background-color: var(--bg); }
+.mrow, .arow, .bkr, .sib { border-radius: 12px; }
+/* 進場動畫只管進場，不要卡住按壓的 transform */
+.card, .dcard, .rcard, .ftile, .tixlist .tix, .mday, .bkday, .aday, .row, .packcard, .hcard { animation-fill-mode: backwards; }
+.tabbar button.on svg { animation: pop .38s cubic-bezier(.3,1.7,.5,1); }
+.day.on, .ntab2 button.on, .ffslots button.on, .vtog button.on, .ffpick.on { animation: pop2 .26s ease-out; }
+@keyframes pop { from { transform: scale(.6) rotate(-8deg); } }
+@keyframes pop2 { from { transform: scale(.88); } }
+/* 詳情頁：從右邊推進來，← 返回時滑出 */
+.sheet { opacity: 1; background: transparent; visibility: hidden; transition: visibility 0s .32s; }
+.sheet.open { visibility: visible; transition: none; }
+.panel { transform: translateX(100%); transition: transform .32s cubic-bezier(.3,.7,.2,1); box-shadow: -10px 0 30px -18px rgba(0,0,0,.4); }
+.sheet.open .panel { transform: none; }
+.pbody.swap { animation: up .28s ease-out; }
+.toast { position: absolute; z-index: 70; left: 50%; bottom: calc(var(--nav-b) + 70px); transform: translate(-50%, 12px); opacity: 0; pointer-events: none; background: var(--ink); color: #fff; font-size: 13px; font-weight: 700; padding: 9px 16px; border-radius: 99px; white-space: nowrap; box-shadow: 0 10px 24px -10px rgba(0,0,0,.5); transition: opacity .2s, transform .25s cubic-bezier(.3,1.5,.5,1); }
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* ---------- 景點詳情：大照片（原故事模式的設計） ---------- */
+.card .go { top: 10px; right: 10px; width: 30px; height: 30px; border-radius: 50%; background: rgba(255,255,255,.25); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); display: grid; place-items: center; font-size: 20px; line-height: 1; padding-bottom: 2px; }
+.dhero { position: relative; height: min(60vh, 500px); margin: -10px -10px 0; background: #333 center/cover; color: #fff; display: flex; flex-direction: column; justify-content: flex-end; overflow: hidden; }
+.dhero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.35) 0%, rgba(0,0,0,0) 22%, rgba(0,0,0,0) 45%, rgba(0,0,0,.82) 100%); }
+.dbar { position: absolute; z-index: 1; top: 12px; left: 14px; right: 14px; display: flex; gap: 4px; }
+.dbar i { flex: 1; height: 3px; border-radius: 3px; background: rgba(255,255,255,.32); }
+.dbar i.done, .dbar i.now { background: #fff; }
+.dbar i.food.done, .dbar i.food.now { background: var(--food); }
+.dcap { position: relative; z-index: 1; padding: 0 20px 22px; }
+.dno { font-family: var(--display); font-size: 14px; letter-spacing: 2px; opacity: .9; }
+.panel .dhero h3 { margin: 6px 0 12px; color: #fff; font-size: 32px; font-weight: 900; line-height: 1.15; letter-spacing: -.6px; animation: up .4s both; }
+.panel .dhero h3.lat { font-family: var(--display); font-weight: 400; font-size: 48px; line-height: .95; letter-spacing: .5px; }
+.dcap .pills { display: flex; gap: 6px; flex-wrap: wrap; }
+.dcap .tag { position: static; }
+.panel .sin .blurb { margin: 4px 0 8px; font-size: 15px; line-height: 1.7; color: #3a3f45; }
+button.resv { display: block; width: 100%; text-align: left; }
+.resv em { display: block; margin-top: 6px; font-style: normal; font-size: 12px; font-weight: 700; color: var(--accent); }
+.dnav { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
+.dnav button { min-width: 0; background: var(--bg); border-radius: 16px; padding: 10px 12px; text-align: left; }
+.dnav .nx { text-align: right; }
+.dnav small { display: block; font-size: 11px; font-weight: 700; color: var(--mute); }
+.dnav b { display: block; font-size: 13.5px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ---------- 住宿：每間一張資訊卡（取代每日照片封面） ---------- */
+.staycard { margin-bottom: 12px; padding-bottom: 12px; }
+.hlist { display: grid; gap: 12px; }
+.hcard { background: var(--card); border-radius: 22px; padding: 14px 16px 12px; box-shadow: 0 8px 20px -16px rgba(0,0,0,.5); cursor: pointer; animation: rise .35s backwards; }
+.hch { display: flex; align-items: center; gap: 12px; }
+.hch > i { flex: 0 0 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-family: var(--display); font-size: 17px; }
+.hch > div { flex: 1; min-width: 0; }
+.hch b { display: block; font-size: 16.5px; font-weight: 900; letter-spacing: -.3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hch small { display: block; font-size: 12px; color: var(--mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hio { display: flex; align-items: center; gap: 10px; background: var(--bg); border-radius: 14px; padding: 10px 14px; margin: 12px 0 10px; }
+.hio > div { flex: 1; min-width: 0; }
+.hio > div:last-child { text-align: right; }
+.hio small { display: block; font-size: 10.5px; color: var(--mute); font-weight: 600; }
+.hio b { display: block; font-family: var(--display); font-weight: 400; font-size: 26px; line-height: 1.05; }
+.hio em { display: block; font-style: normal; font-size: 11.5px; color: var(--mute); font-weight: 600; }
+.hio > i { font-style: normal; color: var(--mute); }
+.haddr { display: flex; gap: 6px; margin: 0 0 8px; font-size: 12.5px; line-height: 1.5; color: #3f444a; }
+.haddr.none { color: var(--mute); }
+.htd { margin: 0 0 10px; background: #fff1e6; color: #8a3d0c; border-radius: 12px; padding: 8px 12px; font-size: 12px; line-height: 1.5; }
+.htd b { display: block; font-family: var(--display); font-weight: 400; font-size: 13.5px; letter-spacing: 1.5px; color: var(--accent); }
+.hbtns { display: flex; align-items: center; gap: 8px; }
+.hbtns a { height: 34px; padding: 0 14px; border-radius: 99px; background: var(--ink); color: #fff; font-size: 12.5px; font-weight: 700; display: inline-flex; align-items: center; text-decoration: none; }
+.hbtns a + a { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink); }
+.hbtns span { margin-left: auto; font-size: 12.5px; font-weight: 700; color: var(--mute); }
+.hch .nn b { font-family: var(--display); font-weight: 400; font-size: 30px; line-height: .9; letter-spacing: 0; overflow: visible; }
+.hch .nn small { font-size: 11px; font-weight: 700; color: var(--mute); }
