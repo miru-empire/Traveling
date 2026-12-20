@@ -409,6 +409,14 @@ window.TRAVEL_APP = {
       label: "美食",
       blurb: "函館在地漢堡連鎖，就在函館朝市旁，招牌是中華雞腿漢堡。"
     },
+    "自由活動": {
+      photo: "assets/places/hero-hokkaido.jpg",
+      lat: 43.0606,
+      lng: 141.3545,
+      kind: "view",
+      label: "自由活動",
+      blurb: "整天自由活動，不排行程，想去哪就去哪。"
+    },
     "閻魔軒": {
       photo: "assets/places/enmaken.jpg",
       lat: 42.4919,
@@ -579,6 +587,7 @@ window.TRAVEL_APP = {
             { time: "09:06", place: "Rin'yū Morning Market", stay: "01時00分" },
             { time: "10:18", place: "小樽運河", stay: "01時00分" },
             { time: "11:43", place: "Sakaimachi Street", stay: "01時00分" },
+            { time: "12:15", place: "小樽政壽司", stay: "01時00分" },
             { time: "12:45", place: "小樽音樂盒堂 本館", stay: "01時00分" },
             { time: "14:26", place: "天狗山觀景台", stay: "01時00分" },
             { time: "16:28", place: "AMS TOWER", stay: "01時00分" }
@@ -591,7 +600,7 @@ window.TRAVEL_APP = {
           title: "札幌自由日",
           stops: [
             { time: "08:00", place: "AMS TOWER", stay: "01時00分" },
-            { time: "12:00", place: "小樽政壽司", stay: "01時00分" }
+            { time: "09:00", place: "自由活動", stay: "01時00分" }
           ]
         },
         {

@@ -108,24 +108,16 @@
     },
     {
       "day": 8,
-      "label": "小樽",
+      "label": "小樽 · 札幌",
       "meals": [
-        { "slot": "早午餐", "options": [
+        { "slot": "午餐", "options": [
+          { "name": "小樽政壽司", "area": "小樽 · 壽司屋通", "pick": true, "note": "需預約", "photo": "assets/places/masazushi.jpg" },
           { "name": "丼兵衛", "dish": "平價海鮮丼", "area": "小樽", "photo": "assets/places/otaru-canal.jpg" },
           { "name": "Otaru Bine", "dish": "西式歐風餐廳", "area": "小樽", "photo": "assets/places/sakaimachi.jpg" }
         ] },
         { "slot": "下午茶", "options": [
           { "name": "小樽倉庫 No.1", "dish": "啤酒", "area": "小樽", "photo": "assets/places/otaru-canal.jpg" },
           { "name": "若鶏時代", "dish": "半雞套餐", "area": "小樽", "photo": "assets/places/sakaimachi.jpg" }
-        ] }
-      ]
-    },
-    {
-      "day": 9,
-      "label": "札幌 · 小樽",
-      "meals": [
-        { "slot": "午餐", "options": [
-          { "name": "小樽政壽司", "area": "小樽", "pick": true, "note": "需預約", "photo": "assets/places/masazushi.jpg" }
         ] },
         { "slot": "晚餐", "options": [
           { "name": "天婦羅 蛯天", "area": "狸小路商店街", "photo": "assets/places/tanukikoji.jpg" },
@@ -137,6 +129,12 @@
           { "name": "根室花丸" }
         ] }
       ]
+    },
+    {
+      "day": 9,
+      "label": "札幌",
+      "note": "整天自由活動",
+      "meals": []
     },
     {
       "day": 10,
