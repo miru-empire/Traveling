@@ -141,12 +141,11 @@
   // 章節標題：英文 kicker + 中文大標 + 一行說明（全站共用）
   const lead = (kick, title, meta, right) => `<div class="dayline"><div><span class="kick">${kick}</span><h2>${title}</h2>${meta ? `<p>${meta}</p>` : ""}</div>${right || ""}</div>`;
   const WD_EN = { "日": "SUN", "一": "MON", "二": "TUE", "三": "WED", "四": "THU", "五": "FRI", "六": "SAT" };
-  function dayPills(dotFn) {
-    const dot = dotFn || ((n) => foodCount(n));
+  function dayPills() {
     const home = S.mode === "photo", ov = home && S.sub === "overview";
     const back = home ? ` data-sub="${ov ? S.lastSub : S.sub}"` : "";
     return `<div class="days" data-row>${home ? `<button class="day all${ov ? " on" : ""}" data-sub="overview" aria-label="全部天數"><b>ALL</b><span>${TRIP.days.length}天</span></button>` : ""}${TRIP.days.map((d) => `<button${back} class="day${d.day === S.day && !ov ? " on" : ""}${S.food && S.mode !== "meals" && !foodCount(d.day) ? " off" : ""}" data-day="${d.day}">
-      ${dot(d.day) ? "<i></i>" : ""}<b>D${d.day}</b><span>${d.day === todayDay() ? "今天" : +d.date.slice(5, 7) + "/" + +d.date.slice(8)}</span></button>`).join("")}</div>`;
+      <b>D${d.day}</b><span>${d.day === todayDay() ? "今天" : +d.date.slice(5, 7) + "/" + +d.date.slice(8)}</span></button>`).join("")}</div>`;
   }
   function dayChips(n) {
     const h = hotelOn(n), rs = resOn(n), cs = chartersOn(n), md = mealDay(n);
@@ -168,7 +167,7 @@
     const headLine = lead("ALL DAYS", "全部行程", `${TRIP.startDate.slice(5)} – ${TRIP.endDate.slice(5)} · ${TRIP.days.length} 天 · ${TRIP.days.reduce((n, d) => n + d.stops.length, 0)} 站`, tog);
     if (S.allView === "list") return [headLine, `<div class="alist">${TRIP.days.map((d) => `<section class="aday">
         <button class="adh" data-day="${d.day}" data-sub="${S.lastSub}"><b>D${d.day}</b><span><strong>${esc(d.title)}</strong><small>${d.date.slice(5)} 週${d.weekday} · ${d.stops.length} 站</small></span><i>›</i></button>
-        ${stops(d.day).map((s, i) => `<button class="arow${s.food ? " food" : ""}" data-day="${d.day}" data-sub="${S.lastSub}"><span class="at">${s.time}</span><span class="ath" style="background-image:url('${s.p.photo}')"></span><span class="an"><b>${esc(s.place)}</b><small>${esc(s.p.label)}${stay(s.stay) ? " · " + stay(s.stay) : ""}</small></span></button>`).join("")}
+        ${stops(d.day).map((s, i) => `<button class="arow${s.food ? " food" : ""}" data-sday="${d.day}" data-sidx="${i}"><span class="at">${s.time}</span><span class="ath" style="background-image:url('${s.p.photo}')"></span><span class="an"><b>${esc(s.place)}</b><small>${esc(s.p.label)}</small></span></button>`).join("")}
       </section>`).join("")}</div>`];
     return [headLine, `<div class="dgrid">${TRIP.days.map((d, i) => {
         const list = stops(d.day), fc = foodCount(d.day), h = hotelOn(d.day);
@@ -179,8 +178,7 @@
   }
   function dayHead() {
     const d = dayOf(S.day), fc = foodCount(d.day);
-    return `${lead(`DAY ${pad2(d.day)} · ${d.date.slice(5).replace("/", ".")} ${WD_EN[d.weekday] || ""} · ${d.stops.length} STOPS`, esc(d.title), "", `<div class="vtog"><button class="${S.sub === "cards" ? "on" : ""}" data-sub="cards" aria-label="照片卡">${ICON_CARDS}</button><button class="${S.sub === "timeline" ? "on" : ""}" data-sub="timeline" aria-label="時間軸">${ICON_LIST}</button>
-          <button class="ffood${S.food ? " on" : ""}" data-ffood aria-label="只看美食">🍴${fc ? `<em>${fc}</em>` : ""}</button></div>`)}
+    return `${lead(`DAY ${pad2(d.day)} · ${d.date.slice(5).replace("/", ".")} ${WD_EN[d.weekday] || ""} · ${d.stops.length} STOPS`, esc(d.title), "", `<div class="vtog"><button class="${S.sub === "cards" ? "on" : ""}" data-sub="cards" aria-label="照片卡">${ICON_CARDS}</button><button class="${S.sub === "timeline" ? "on" : ""}" data-sub="timeline" aria-label="時間軸">${ICON_LIST}</button></div>`)}
       ${dayChips(S.day)}`;
   }
 
@@ -228,10 +226,10 @@
         <button class="card" data-detail="${i}" style="background-image:url('${s.p.photo}');--d:${i * 50}ms">
           ${tag(s)}${resFor(S.day, s.place) ? `<span class="cres">${resBadge(S.day, s.place)}</span>` : ""}
           <span class="no">STOP ${pad2(s.no)}</span><span class="go" aria-hidden="true">›</span>
-          <div class="bottom"><div><h3>${esc(s.place)}</h3><p>${esc(s.p.blurb)}</p></div><div class="time"><b>${s.time}</b><span>${stay(s.stay)}</span></div></div>
+          <div class="bottom"><div><h3>${esc(s.place)}</h3><p>${esc(s.p.blurb)}</p></div><div class="time"><b>${s.time}</b></div></div>
         </button>`).join("")}</div>`;
       else body = S.list.map((s, i) => `
-        <div class="row${s.food ? " food" : ""}" style="--d:${i * 40}ms"><div class="t">${s.time}<small>${stay(s.stay)}</small></div>
+        <div class="row${s.food ? " food" : ""}" style="--d:${i * 40}ms"><div class="t">${s.time}</div>
           <div class="body">${i > 0 && !S.food ? `<div class="leg">↓ 直線 ${fmtKm(s.leg)}</div>` : ""}
             <button class="tile" data-detail="${i}"><div class="thumb" style="background-image:url('${s.p.photo}')"></div>
             <div><span class="k${s.food ? " food" : ""}">${esc(s.p.label)}</span> ${resBadge(S.day, s.place)}<h4>${esc(s.place)}</h4><p>${esc(s.p.blurb)}</p></div></button></div></div>`).join("");
@@ -374,10 +372,10 @@
     return tixWrap("fl", `flight:${i}`, asDiv,
       `<b>BOARDING PASS</b><span>${esc(f.direction)}${f.cabin ? " · " + esc(f.cabin) : ""}</span>`,
       `<div class="troute"><div><b>${esc(code(f.from)) || "—"}</b><small>${esc(city(f.from)) || "出發地"}</small></div>
-        <i class="tline"><em>✈</em>${f.duration ? `<u>${esc(f.duration)}</u>` : ""}</i><div><b>${esc(code(f.to)) || "—"}</b><small>${esc(city(f.to)) || "目的地"}</small></div></div>
+        <i class="tline"><em>✈</em></i><div><b>${esc(code(f.to)) || "—"}</b><small>${esc(city(f.to)) || "目的地"}</small></div></div>
        <div class="tmeta"><div><small>日期</small><b>${esc(f.date.slice(5))}${d ? " 週" + d.weekday : ""}</b></div><div><small>航班</small><b>${dash(f.flightNo)}</b></div>
         <div><small>起飛</small><b>${dash(f.departure)}</b></div><div><small>抵達</small><b>${dash(f.arrival)}</b></div></div>`,
-      `<small>座位</small><b class="big">${f.seat ? esc(f.seat) : "—"}</b><small>訂位代號</small>${f.bookingRef ? `<b>${esc(f.bookingRef)}</b>` : `<b class="todo">待補</b>`}`);
+      `<small>飛行時間</small><b class="big">${f.duration ? esc(f.duration.replace(/\s*小時\s*/, "h").replace(/\s*分(鐘)?/, "m")) : "—"}</b><small>機型</small><b>${dash((f.aircraft || "").replace(/^Airbus\s+/i, ""))}</b>`);
   }
   function charterTicket(c, i, asDiv) {
     const ds = (c.days || []).slice().sort((a, b) => a - b);
@@ -385,7 +383,7 @@
       `<b>CHARTER</b><span>${ds.length ? ds.map((n) => "D" + n).join(" · ") : "未排日期"}</span>`,
       `<h4>${esc(c.company || c.title || "包車")}</h4>
        <div class="tpath"><div><i></i><small>上車</small><b>${dash(c.pickupPlace)}</b></div><div><i></i><small>下車</small><b>${dash(c.dropoffPlace)}</b></div></div>
-       <div class="tmeta"><div><small>車型</small><b>${dash(c.vehicle)}</b></div><div><small>座位</small><b>${dash(c.seats)}</b></div><div><small>時數</small><b>${dash(c.hours)}</b></div><div><small>司機</small><b>${dash(c.driver)}</b></div></div>`,
+       <div class="tmeta"><div><small>時數</small><b>${dash(c.hours)}</b></div><div><small>費用</small><b>${dash(c.price)}</b></div><div><small>超時</small><b>${dash(c.overtime)}</b></div><div><small>車型</small><b>${dash(c.vehicle)}</b></div></div>`,
       `<small>接送</small><b class="big">${c.pickupTime ? esc(c.pickupTime) : "—"}</b><small>預約編號</small>${c.bookingRef ? `<b>${esc(c.bookingRef)}</b>` : `<b class="todo">待補</b>`}`);
   }
 
@@ -394,7 +392,7 @@
   const STAY_TINT = ["seg0", "seg1", "seg2"];
   function dayRows(n) {
     const d = dayOf(n), rows = [];
-    flightsOn(n).forEach((f) => rows.push({ cat: "flight", ico: "✈", tix: flightTicket(f, memo("flights").indexOf(f)), t: `${f.direction}${f.flightNo ? " · " + f.flightNo : ""}`, s: `${f.from || "出發地"} → ${f.to || "目的地"}${f.departure ? " · " + f.departure + " 起飛" : ""}`, x: f.bookingRef ? "" : `<span class="status st-todo">待補</span>`, open: `flight:${memo("flights").indexOf(f)}` }));
+    flightsOn(n).forEach((f) => rows.push({ cat: "flight", ico: "✈", tix: flightTicket(f, memo("flights").indexOf(f)), t: `${f.direction}${f.flightNo ? " · " + f.flightNo : ""}`, s: `${f.from || "出發地"} → ${f.to || "目的地"}${f.departure ? " · " + f.departure + " 起飛" : ""}`, x: "", open: `flight:${memo("flights").indexOf(f)}` }));
     chartersOn(n).forEach((c) => rows.push({ cat: "charter", ico: "🚐", tix: charterTicket(c, memo("charters").indexOf(c)), t: `包車 · ${c.company || c.title || ""}`, s: [c.pickupTime && c.pickupTime + " 接", c.pickupPlace, c.vehicle].filter(Boolean).join(" · ") || "細節待補", x: "", open: `charter:${memo("charters").indexOf(c)}` }));
     const out = checkoutOn(n), h = hotelOn(n);
     if (out && (!h || h.name !== out.name)) rows.push({ cat: "stay", ico: "🧳", t: "退房", s: out.name, x: "", open: `hotel:${memo("hotels").indexOf(out)}` });
@@ -509,7 +507,7 @@
       const ds = (c.days || []).slice().sort((a, b) => a - b);
       return x(`<span class="tag">🚐 包車</span><h3>${esc(c.company || c.title || "包車")}</h3>${charterTicket(c, +id, true)}
         <div class="daytags">${ds.length ? ds.map((n) => `<button data-day="${n}" data-mode="photo">D${n}</button>`).join("") : `<span>尚未指定日期（在 JSON 的 days 填入天數，例如 [3, 5]）</span>`}</div>
-        <dl class="kv"><dt>電話</dt><dd>${c.phone ? `<a href="tel:${esc(c.phone)}">${esc(c.phone)}</a>` : val("")}</dd><dt>LINE</dt><dd>${val(c.line)}</dd><dt>費用</dt><dd>${val(c.price)}</dd></dl>
+        <dl class="kv"><dt>電話</dt><dd>${c.phone ? `<a href="tel:${esc(c.phone)}">${esc(c.phone)}</a>` : val("")}</dd><dt>LINE</dt><dd>${val(c.line)}</dd><dt>費用</dt><dd>${val(c.price)}</dd><dt>超時費</dt><dd>${val(c.overtime)}</dd></dl>
         ${c.note ? `<p class="note">${esc(c.note)}</p>` : ""}`); }
     if (kind === "res") { const r = memo("reservations")[+id]; if (!r) return "";
       const d = dayOf(r.day), known = !!DATA.places[r.place], todo = r.status === "todo";
@@ -532,12 +530,13 @@
     if (!s) return "";
     const r = resFor(S.day, s.place), prev = S.list[i - 1], next = S.list[i + 1], d = dayOf(S.day);
     return `<div class="dhero" style="background-image:url('${s.p.photo}')">
+        ${prev ? `<button class="dz l" data-detail="${i - 1}" aria-label="上一站"><i>‹</i></button>` : ""}${next ? `<button class="dz r" data-detail="${i + 1}" aria-label="下一站"><i>›</i></button>` : ""}
         <div class="dbar">${S.list.map((x, j) => `<i class="${j < i ? "done" : j === i ? "now" : ""}${x.food ? " food" : ""}"></i>`).join("")}</div>
         <div class="dcap"><span class="dno">DAY ${pad2(d.day)} · STOP ${pad2(s.no)} / ${pad2(S.list.length)}</span>
           <h3 class="${isLatin(s.place) ? "lat" : ""}">${esc(s.place)}</h3>
-          <div class="pills">${tag(s)}<span class="glass">${s.time} · ${stay(s.stay)}</span>${r ? resBadge(S.day, s.place) : ""}</div></div></div>
+          <div class="pills">${tag(s)}<span class="glass">${s.time}</span>${r ? resBadge(S.day, s.place) : ""}</div></div></div>
       <div class="sin"><p class="blurb">${esc(s.p.blurb)}</p>
-        <div class="facts"><div><small>抵達</small><b>${s.time}</b></div><div><small>停留</small><b>${stay(s.stay)}</b></div><div><small>距上一站</small><b>${s.no > 1 && !S.food ? fmtKm(s.leg) : "—"}</b></div></div>
+        <div class="facts two"><div><small>抵達</small><b>${s.time}</b></div><div><small>距上一站</small><b>${s.no > 1 && !S.food ? fmtKm(s.leg) : "—"}</b></div></div>
         ${r ? `<button class="resv" data-open="res:${memo("reservations").indexOf(r)}"><div class="top"><span>📌 ${esc(r.type)}預約</span>${badge(r)}</div>
           <dl class="kv"><dt>時間</dt><dd>${val(r.time)}</dd><dt>人數</dt><dd>${val(r.people)}</dd>${r.note ? `<dt>備註</dt><dd>${esc(r.note)}</dd>` : ""}</dl><em>看預約詳細 ›</em></button>` : ""}
         <a class="btn" href="${mapsLink(s.p)}" target="_blank" rel="noopener">在 Google 地圖導航 ↗</a>
@@ -655,6 +654,8 @@
     }
     const av = e.target.closest("[data-allview]");
     if (av) { S.allView = av.dataset.allview; render(); return; }
+    const sv = e.target.closest("[data-sday]");
+    if (sv) { S.day = +sv.dataset.sday; S.food = false; S.idx = 0; S.list = stops(S.day); openSheet(+sv.dataset.sidx); return; }
     const jt = e.target.closest("[data-jumpto],[data-jumppack]");
     if (jt) { const el = $(jt.dataset.jumpto ? "bk-d" + jt.dataset.jumpto : "pk-" + jt.dataset.jumppack); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
     const t = e.target.closest("[data-close],[data-tab],[data-cat],[data-day],[data-mode],[data-sub],[data-ffood],[data-pick],[data-detail]");

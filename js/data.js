@@ -77,9 +77,9 @@ window.TRAVEL_APP = {
       photo: "assets/places/lake-toya.jpg",
       lat: 42.5628,
       lng: 140.8286,
-      kind: "view",
-      label: "風景",
-      blurb: "湖畔溫泉街，作為洞爺湖行程的中繼點。"
+      kind: "food",
+      label: "美食",
+      blurb: "湖畔溫泉街，午餐就在溫泉街找美食，順便散步看湖。"
     },
     "昭和新山": {
       photo: "assets/places/showa-shinzan.jpg",
@@ -298,7 +298,7 @@ window.TRAVEL_APP = {
       blurb: "富良野森林裡的小木屋露台，回札幌前停留。"
     },
     "Rin'yū Morning Market": {
-      photo: "assets/places/otaru-market.jpg",
+      photo: "assets/places/rinyu-port.jpg",
       lat: 43.208638,
       lng: 140.999841,
       kind: "food",
@@ -329,7 +329,7 @@ window.TRAVEL_APP = {
       label: "停留",
       blurb: "音樂盒本館，可挑選伴手禮後再往天狗山。"
     },
-    "Otaru Tenguyama ropeway": {
+    "天狗山觀景台": {
       photo: "assets/places/tenguyama.jpg",
       lat: 43.1762,
       lng: 140.9784,
@@ -338,23 +338,15 @@ window.TRAVEL_APP = {
       blurb: "天狗山纜車，上山看小樽港與市區。"
     },
     "函館海鮮料理 海光房": {
-      photo: "assets/places/daimon-yokocho.jpg",
+      photo: "assets/places/kaikobo.jpg",
       lat: 41.7736,
       lng: 140.7276,
       kind: "food",
       label: "美食",
       blurb: "函館站旁的海鮮居酒屋，活烏賊與帝王蟹是招牌。"
     },
-    "幸運小丑漢堡 十字街銀座店": {
-      photo: "assets/places/kanemori.jpg",
-      lat: 41.7637,
-      lng: 140.7127,
-      kind: "food",
-      label: "美食",
-      blurb: "函館限定的在地漢堡連鎖，招牌中華雞腿堡。"
-    },
     "壽喜燒 阿佐利本店": {
-      photo: "assets/places/mt-hakodate.jpg",
+      photo: "assets/places/asari.jpg",
       lat: 41.7617,
       lng: 140.7175,
       kind: "food",
@@ -362,7 +354,7 @@ window.TRAVEL_APP = {
       blurb: "明治創業的黑毛和牛壽喜燒老店，函館山下。"
     },
     "Shoan Kogetsu": {
-      photo: "assets/places/windsor-toya.jpg",
+      photo: "assets/places/shoan.jpg",
       lat: 42.5926,
       lng: 140.759,
       kind: "food",
@@ -370,15 +362,55 @@ window.TRAVEL_APP = {
       blurb: "溫莎飯店內的壽司 祥庵，入住當晚的晚餐。"
     },
     "Gilligan's Island": {
-      photo: "assets/places/windsor-toya.jpg",
+      photo: "assets/places/gilligans.jpg",
       lat: 42.5926,
       lng: 140.759,
       kind: "food",
       label: "美食",
       blurb: "溫莎飯店內的法式餐廳，俯瞰洞爺湖。"
     },
+    "麵廚房味彩": {
+      photo: "assets/places/ajisai.jpg",
+      lat: 41.7963,
+      lng: 140.7556,
+      kind: "food",
+      label: "美食",
+      blurb: "函館鹽味拉麵名店，清澈湯頭配細直麵，就在五稜郭旁。"
+    },
+    "望羊蹄": {
+      photo: "assets/places/boyotei.jpg",
+      lat: 42.5664,
+      lng: 140.8186,
+      kind: "food",
+      label: "美食",
+      blurb: "洞爺湖溫泉街的老字號洋食館，招牌是漢堡排。"
+    },
+    "溫莎飯店早餐": {
+      photo: "assets/places/windsor-breakfast.jpg",
+      lat: 42.5926,
+      lng: 140.759,
+      kind: "food",
+      label: "美食",
+      blurb: "在溫莎飯店吃早餐，今天不趕行程，慢慢吃。"
+    },
+    "小樽政壽司": {
+      photo: "assets/places/masazushi.jpg",
+      lat: 43.1937,
+      lng: 141.0007,
+      kind: "food",
+      label: "美食",
+      blurb: "小樽壽司屋通的老字號，需預約。"
+    },
+    "幸運小丑漢堡 函館站前店": {
+      photo: "assets/places/lucky-pierrot.jpg",
+      lat: 41.7737,
+      lng: 140.7265,
+      kind: "food",
+      label: "美食",
+      blurb: "函館在地漢堡連鎖，就在函館朝市旁，招牌是中華雞腿漢堡。"
+    },
     "閻魔軒": {
-      photo: "assets/places/noboribetsu-market.jpg",
+      photo: "assets/places/enmaken.jpg",
       lat: 42.4919,
       lng: 141.1462,
       kind: "food",
@@ -386,7 +418,7 @@ window.TRAVEL_APP = {
       blurb: "登別溫泉街的閻魔炒麵，辣度可以挑戰地獄等級。"
     },
     "喜香庵": {
-      photo: "assets/places/hokkaido-shrine.jpg",
+      photo: "assets/places/kikoan.jpg",
       lat: 43.0538,
       lng: 141.3115,
       kind: "food",
@@ -394,7 +426,7 @@ window.TRAVEL_APP = {
       blurb: "北海道神宮附近的蕎麥麵店，參拜後的午餐。"
     },
     "冰雪之門": {
-      photo: "assets/places/tanukikoji.jpg",
+      photo: "assets/places/hyosetsu.jpg",
       lat: 43.0553,
       lng: 141.3538,
       kind: "food",
@@ -402,7 +434,7 @@ window.TRAVEL_APP = {
       blurb: "札幌老字號螃蟹料理，和蟹座札幌二選一。"
     },
     "Christmas tree": {
-      photo: "assets/places/shikisai.jpg",
+      photo: "assets/places/biei-xmas-tree.jpg",
       lat: 43.5470,
       lng: 142.4560,
       kind: "view",
@@ -436,7 +468,7 @@ window.TRAVEL_APP = {
           weekday: "五",
           title: "抵達函館",
           stops: [
-            { time: "16:30", place: "函館機場(HKD)", stay: "00時30分" },
+            { time: "16:30", place: "函館機場(HKD)", stay: "01時00分" },
             { time: "18:00", place: "20-1 Aoyagichō", stay: "01時00分" },
             { time: "19:25", place: "函館海鮮料理 海光房", stay: "01時00分" },
             { time: "20:34", place: "大門橫丁", stay: "01時00分" }
@@ -448,16 +480,16 @@ window.TRAVEL_APP = {
           weekday: "六",
           title: "函館港町與夜景",
           stops: [
-            { time: "08:30", place: "20-1 Aoyagichō", stay: "00時00分" },
-            { time: "08:46", place: "幸運小丑漢堡 十字街銀座店", stay: "01時00分" },
-            { time: "10:03", place: "函館朝市 駅二市場", stay: "00時20分" },
-            { time: "11:00", place: "五稜郭公園", stay: "02時00分" },
-            { time: "13:44", place: "函館元町公園", stay: "01時00分" },
-            { time: "14:49", place: "八幡坂", stay: "00時00分" },
-            { time: "14:57", place: "金森紅磚倉庫", stay: "01時00分" },
-            { time: "16:22", place: "函館山", stay: "02時00分" },
-            { time: "18:48", place: "壽喜燒 阿佐利本店", stay: "01時00分" },
-            { time: "19:57", place: "20-1 Aoyagichō", stay: "01時00分" }
+            { time: "08:30", place: "20-1 Aoyagichō", stay: "01時00分" },
+            { time: "08:53", place: "函館朝市 駅二市場", stay: "01時00分" },
+            { time: "10:30", place: "五稜郭公園", stay: "01時00分" },
+            { time: "12:00", place: "麵廚房味彩", stay: "01時00分" },
+            { time: "13:14", place: "函館元町公園", stay: "01時00分" },
+            { time: "13:49", place: "八幡坂", stay: "01時00分" },
+            { time: "13:57", place: "金森紅磚倉庫", stay: "01時00分" },
+            { time: "16:22", place: "函館山", stay: "01時00分" },
+            { time: "19:30", place: "壽喜燒 阿佐利本店", stay: "01時00分" },
+            { time: "20:39", place: "20-1 Aoyagichō", stay: "01時00分" }
           ]
         },
         {
@@ -466,14 +498,14 @@ window.TRAVEL_APP = {
           weekday: "日",
           title: "洞爺湖與昭和新山",
           stops: [
-            { time: "07:30", place: "20-1 Aoyagichō", stay: "00時00分" },
-            { time: "09:59", place: "SAIRO展望台", stay: "00時30分" },
-            { time: "10:38", place: "浮見堂公園", stay: "00時30分" },
+            { time: "07:30", place: "20-1 Aoyagichō", stay: "01時00分" },
+            { time: "09:59", place: "SAIRO展望台", stay: "01時00分" },
+            { time: "10:38", place: "浮見堂公園", stay: "01時00分" },
             { time: "11:28", place: "洞爺湖溫泉", stay: "01時00分" },
-            { time: "12:26", place: "昭和新山", stay: "02時00分" },
-            { time: "14:26", place: "昭和新山熊牧場", stay: "01時00分" },
-            { time: "15:26", place: "洞爺溫莎度假SPA飯店", stay: "01時00分" },
-            { time: "16:28", place: "Shoan Kogetsu", stay: "01時00分" }
+            { time: "13:38", place: "昭和新山", stay: "01時00分" },
+            { time: "15:39", place: "昭和新山熊牧場", stay: "01時00分" },
+            { time: "17:07", place: "洞爺溫莎度假SPA飯店", stay: "01時00分" },
+            { time: "18:30", place: "Shoan Kogetsu", stay: "01時00分" }
           ]
         },
         {
@@ -483,7 +515,8 @@ window.TRAVEL_APP = {
           title: "洞爺湖慢旅",
           stops: [
             { time: "08:00", place: "洞爺溫莎度假SPA飯店", stay: "01時00分" },
-            { time: "09:02", place: "Gilligan's Island", stay: "01時00分" }
+            { time: "08:30", place: "溫莎飯店早餐", stay: "01時00分" },
+            { time: "18:00", place: "Gilligan's Island", stay: "01時00分" }
           ]
         },
         {
@@ -492,15 +525,14 @@ window.TRAVEL_APP = {
           weekday: "二",
           title: "登別溫泉到札幌",
           stops: [
-            { time: "10:00", place: "洞爺溫莎度假SPA飯店", stay: "00時00分" },
+            { time: "10:00", place: "洞爺溫莎度假SPA飯店", stay: "01時00分" },
             { time: "11:00", place: "登別伊達時代村", stay: "01時00分" },
             { time: "12:10", place: "溫泉市場", stay: "01時00分" },
-            { time: "13:11", place: "閻魔軒", stay: "01時00分" },
-            { time: "14:11", place: "登別大湯沼川天然足湯", stay: "01時00分" },
-            { time: "15:11", place: "奧之湯", stay: "01時00分" },
-            { time: "16:20", place: "大湯沼 展望台 (Oyunuma Lookout)", stay: "01時00分" },
-            { time: "17:20", place: "湯咖哩 GARAKU 札幌本店", stay: "01時00分" },
-            { time: "18:35", place: "AMS TOWER", stay: "01時00分" }
+            { time: "14:15", place: "登別大湯沼川天然足湯", stay: "01時00分" },
+            { time: "15:22", place: "奧之湯", stay: "01時00分" },
+            { time: "16:31", place: "大湯沼 展望台 (Oyunuma Lookout)", stay: "01時00分" },
+            { time: "19:05", place: "湯咖哩 GARAKU 札幌本店", stay: "01時00分" },
+            { time: "20:20", place: "AMS TOWER", stay: "01時00分" }
           ]
         },
         {
@@ -510,15 +542,15 @@ window.TRAVEL_APP = {
           title: "札幌市區散步",
           stops: [
             { time: "08:00", place: "AMS TOWER", stay: "01時00分" },
-            { time: "09:24", place: "北海道札幌中央市場-場外市場", stay: "01時00分" },
-            { time: "10:43", place: "北海道神宮", stay: "01時00分" },
-            { time: "12:03", place: "喜香庵", stay: "01時00分" },
-            { time: "13:29", place: "白色戀人公園", stay: "01時00分" },
-            { time: "14:20", place: "大通公園", stay: "01時00分" },
-            { time: "15:23", place: "札幌電視塔", stay: "01時00分" },
-            { time: "16:39", place: "狸小路商店街", stay: "01時00分" },
-            { time: "17:49", place: "冰雪之門", stay: "01時00分" },
-            { time: "19:07", place: "AMS TOWER", stay: "01時00分" }
+            { time: "08:24", place: "北海道札幌中央市場-場外市場", stay: "01時00分" },
+            { time: "09:43", place: "北海道神宮", stay: "01時00分" },
+            { time: "11:03", place: "喜香庵", stay: "01時00分" },
+            { time: "12:29", place: "白色戀人公園", stay: "01時00分" },
+            { time: "13:59", place: "大通公園", stay: "01時00分" },
+            { time: "15:02", place: "札幌電視塔", stay: "01時00分" },
+            { time: "16:18", place: "狸小路商店街", stay: "01時00分" },
+            { time: "18:28", place: "冰雪之門", stay: "01時00分" },
+            { time: "19:46", place: "AMS TOWER", stay: "01時00分" }
           ]
         },
         {
@@ -527,14 +559,14 @@ window.TRAVEL_APP = {
           weekday: "四",
           title: "旭川與美瑛藍",
           stops: [
-            { time: "07:30", place: "AMS TOWER", stay: "00時00分" },
-            { time: "09:33", place: "旭山動物園", stay: "01時40分" },
-            { time: "11:13", place: "Christmas tree", stay: "00時20分" },
-            { time: "11:33", place: "四季彩之丘", stay: "01時00分" },
-            { time: "12:33", place: "白鬚瀑布", stay: "00時20分" },
-            { time: "12:53", place: "白金青池", stay: "01時00分" },
-            { time: "13:53", place: "森林精靈露台", stay: "01時00分" },
-            { time: "14:53", place: "AMS TOWER", stay: "01時00分" }
+            { time: "07:30", place: "AMS TOWER", stay: "01時00分" },
+            { time: "09:33", place: "旭山動物園", stay: "01時00分" },
+            { time: "11:55", place: "Christmas tree", stay: "01時00分" },
+            { time: "12:24", place: "四季彩之丘", stay: "01時00分" },
+            { time: "13:48", place: "白鬚瀑布", stay: "01時00分" },
+            { time: "14:13", place: "白金青池", stay: "01時00分" },
+            { time: "15:30", place: "森林精靈露台", stay: "01時00分" },
+            { time: "18:45", place: "AMS TOWER", stay: "01時00分" }
           ]
         },
         {
@@ -544,12 +576,12 @@ window.TRAVEL_APP = {
           title: "小樽運河一日",
           stops: [
             { time: "08:00", place: "AMS TOWER", stay: "01時00分" },
-            { time: "10:06", place: "Rin'yū Morning Market", stay: "01時00分" },
-            { time: "11:06", place: "小樽運河", stay: "01時00分" },
-            { time: "12:31", place: "Sakaimachi Street", stay: "01時00分" },
-            { time: "13:33", place: "小樽音樂盒堂 本館", stay: "01時00分" },
-            { time: "14:33", place: "Otaru Tenguyama ropeway", stay: "01時00分" },
-            { time: "15:33", place: "AMS TOWER", stay: "01時00分" }
+            { time: "09:06", place: "Rin'yū Morning Market", stay: "01時00分" },
+            { time: "10:18", place: "小樽運河", stay: "01時00分" },
+            { time: "11:43", place: "Sakaimachi Street", stay: "01時00分" },
+            { time: "12:45", place: "小樽音樂盒堂 本館", stay: "01時00分" },
+            { time: "14:26", place: "天狗山觀景台", stay: "01時00分" },
+            { time: "16:28", place: "AMS TOWER", stay: "01時00分" }
           ]
         },
         {
@@ -559,7 +591,7 @@ window.TRAVEL_APP = {
           title: "札幌自由日",
           stops: [
             { time: "08:00", place: "AMS TOWER", stay: "01時00分" },
-            { time: "09:00", place: "AMS TOWER", stay: "01時00分" }
+            { time: "12:00", place: "小樽政壽司", stay: "01時00分" }
           ]
         },
         {
@@ -568,8 +600,8 @@ window.TRAVEL_APP = {
           weekday: "日",
           title: "賦歸",
           stops: [
-            { time: "08:00", place: "AMS TOWER", stay: "01時00分" },
-            { time: "15:20", place: "新千歲機場", stay: "02時00分" }
+            { time: "10:00", place: "AMS TOWER", stay: "01時00分" },
+            { time: "15:20", place: "新千歲機場", stay: "01時00分" }
           ]
         }
       ]

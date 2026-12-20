@@ -42,5 +42,103 @@
   "sakaimachi": "ja:小樽市",
   "music-box": "error: HTTP Error 429: Too Many Requests",
   "tenguyama": "exists",
-  "new-chitose": "exists"
+  "new-chitose": "exists",
+  "kaikobo": {
+    "place": "函館海鮮料理 海光房",
+    "file": "File:Ika-sashi 01.JPG",
+    "url": "https://commons.wikimedia.org/wiki/File:Ika-sashi_01.JPG",
+    "author": "Miya.m",
+    "license": "CC BY-SA 3.0"
+  },
+  "asari": {
+    "place": "壽喜燒 阿佐利本店",
+    "file": "File:Sukiyaki 01.jpg",
+    "url": "https://commons.wikimedia.org/wiki/File:Sukiyaki_01.jpg",
+    "author": "ajari",
+    "license": "CC BY 2.0"
+  },
+  "shoan": {
+    "place": "Shoan Kogetsu",
+    "file": "File:Hebinome Sushi.JPG",
+    "url": "https://commons.wikimedia.org/wiki/File:Hebinome_Sushi.JPG",
+    "author": "User: (WT-shared) Jpatokal at  wts wikivoyage",
+    "license": "CC BY-SA 4.0"
+  },
+  "gilligans": {
+    "place": "Gilligan's Island",
+    "file": "File:130922 Windsor Hotel Toya Resort & Spa Toyako Hokkaido Japan32s3.jpg",
+    "url": "https://commons.wikimedia.org/wiki/File:130922_Windsor_Hotel_Toya_Resort_%26_Spa_Toyako_Hokkaido_Japan32s3.jpg",
+    "author": "663highland",
+    "license": "CC BY 2.5"
+  },
+  "enmaken": {
+    "place": "閻魔軒",
+    "file": "File:Noboribetsu hot spring resort01.JPG",
+    "url": "https://commons.wikimedia.org/wiki/File:Noboribetsu_hot_spring_resort01.JPG",
+    "author": "User:欅",
+    "license": "CC BY-SA 3.0"
+  },
+  "kikoan": {
+    "place": "喜香庵",
+    "file": "File:160430 Togakushi soba Nagano Japan02s.jpg",
+    "url": "https://commons.wikimedia.org/wiki/File:160430_Togakushi_soba_Nagano_Japan02s.jpg",
+    "author": "663highland",
+    "license": "CC BY 2.5"
+  },
+  "hyosetsu": {
+    "place": "冰雪之門",
+    "file": "File:Boiled Echizen crab (snow crab) male and female.jpg",
+    "url": "https://commons.wikimedia.org/wiki/File:Boiled_Echizen_crab_(snow_crab)_male_and_female.jpg",
+    "author": "さかおり",
+    "license": "CC BY-SA 4.0"
+  },
+  "rinyu-port": {
+    "place": "Rin'yū Morning Market",
+    "file": "File:Port of Otaru, -27 Feb. 2012 a.jpg",
+    "url": "https://commons.wikimedia.org/wiki/File:Port_of_Otaru,_-27_Feb._2012_a.jpg",
+    "author": "Samantha Bell from Australia",
+    "license": "CC BY 2.0"
+  },
+  "biei-xmas-tree": {
+    "place": "Christmas tree",
+    "file": "File:The Christmas-tree called in Biei, Hokkaidou - panoramio.jpg",
+    "url": "https://commons.wikimedia.org/wiki/File:The_Christmas-tree_called_in_Biei,_Hokkaidou_-_panoramio.jpg",
+    "author": "oyakata",
+    "license": "CC BY 3.0"
+  },
+  "ajisai": {
+    "place": "麵廚房味彩",
+    "file": "File:Japanese Salt flavor Sapporo Ramen.JPG",
+    "url": "https://commons.wikimedia.org/wiki/File:Japanese_Salt_flavor_Sapporo_Ramen.JPG",
+    "author": "STRONGlk7",
+    "license": "CC BY-SA 3.0"
+  },
+  "boyotei": {
+    "place": "望羊蹄",
+    "file": "File:Japanese Salisbury steak in rich brown gravy.jpg",
+    "url": "https://commons.wikimedia.org/wiki/File:Japanese_Salisbury_steak_in_rich_brown_gravy.jpg",
+    "author": "Quercus acuta",
+    "license": "CC BY-SA 4.0"
+  },
+  "masazushi": {
+    "place": "小樽政壽司",
+    "file": "File:2009, sushi in Otaru -81219.jpeg",
+    "url": "https://commons.wikimedia.org/wiki/File:2009,_sushi_in_Otaru_-81219.jpeg",
+    "author": "Syced",
+    "license": "CC0"
+  },
+  "windsor-breakfast": {
+    "place": "飯店早餐",
+    "file": "File:Hotel Niwa Tokyo breakfast buffet 20131028-002.jpg",
+    "url": "https://commons.wikimedia.org/wiki/File:Hotel_Niwa_Tokyo_breakfast_buffet_20131028-002.jpg",
+    "author": "J o",
+    "license": "CC BY-SA 4.0"
+  },
+  "lucky-pierrot": {
+    "place": "幸運小丑漢堡 函館站前店",
+    "file": "File:Hakodate LUCKY PIERROT, Hakodate, Hokkaido, Japan, 幸運小丑漢堡, 函館, 北海道, 日本, ラッキーピエロ, ベイエリア本店, はこだてし, ほっかいどう, にっぽん, にほん (16535725909).jpg",
+    "url": "https://commons.wikimedia.org/wiki/File:Hakodate_LUCKY_PIERROT,_Hakodate,_Hokkaido,_Japan,_%E5%B9%B8%E9%81%8B%E5%B0%8F%E4%B8%91%E6%BC%A2%E5%A0%A1,_%E5%87%BD%E9%A4%A8,_%E5%8C%97%E6%B5%B7%E9%81%93,_%E6%97%A5%E6%9C%AC,_%E3%83%A9%E3%83%83%E3%82%AD%E3%83%BC%E3%83%94%E3%82%A8%E3%83%AD,_%E3%83%99%E3%82%A4%E3%82%A8%E3%83%AA%E3%82%A2%E6%9C%AC%E5%BA%97,_%E3%81%AF%E3%81%93%E3%81%A0%E3%81%A6%E3%81%97,_%E3%81%BB%E3%81%A3%E3%81%8B%E3%81%84%E3%81%A9%E3%81%86,_%E3%81%AB%E3%81%A3%E3%81%BD%E3%82%93,_%E3%81%AB%E3%81%BB%E3%82%93_(16535725909).jpg",
+    "author": "bryan...",
+    "license": "CC BY-SA 2.0"
+  }
 }

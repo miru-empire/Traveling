@@ -1,11 +1,46 @@
 {
   "packing": [
-    { "category": "證件", "items": ["護照", "機票／電子機票", "住宿確認信", "日幣現金", "信用卡", "旅遊保險資料"] },
-    { "category": "保暖", "items": ["發熱衣", "防風防水外套", "毛帽、手套、圍巾", "防滑鞋或鞋底冰爪", "暖暖包", "厚襪子"] },
-    { "category": "電子", "items": ["手機充電線", "行動電源", "網卡／eSIM", "轉接頭（日本為 A 型插座）"] },
-    { "category": "日用", "items": ["常備藥", "乳液、護唇膏", "環保袋", "小包面紙"] }
+    {
+      "category": "證件",
+      "items": [
+        "護照",
+        "機票／電子機票",
+        "住宿確認信",
+        "日幣現金",
+        "信用卡",
+        "旅遊保險資料"
+      ]
+    },
+    {
+      "category": "保暖",
+      "items": [
+        "發熱衣",
+        "防風防水外套",
+        "毛帽、手套、圍巾",
+        "防滑鞋或鞋底冰爪",
+        "暖暖包",
+        "厚襪子"
+      ]
+    },
+    {
+      "category": "電子",
+      "items": [
+        "手機充電線",
+        "行動電源",
+        "網卡／eSIM",
+        "轉接頭（日本為 A 型插座）"
+      ]
+    },
+    {
+      "category": "日用",
+      "items": [
+        "常備藥",
+        "乳液、護唇膏",
+        "環保袋",
+        "小包面紙"
+      ]
+    }
   ],
-
   "flights": [
     {
       "direction": "去程",
@@ -14,8 +49,8 @@
       "flightNo": "JX860",
       "from": "台北桃園 TPE",
       "to": "函館 HKD",
-      "departure": "12:30",
-      "arrival": "17:00",
+      "departure": "12:00",
+      "arrival": "16:30",
       "duration": "3 小時 30 分",
       "aircraft": "Airbus A321neo",
       "cabin": "經濟艙",
@@ -46,7 +81,6 @@
       "note": ""
     }
   ],
-
   "hotels": [
     {
       "name": "20-1 Aoyagichō",
@@ -99,33 +133,109 @@
       "note": "同一街區有 2 棟「AMS TOWER」，附近還有「AmsTower Nakajima」，別走錯棟。延遲退房收兩倍日費。要用停車場須提前 72 小時告知。"
     }
   ],
-
   "reservations": [
-    { "day": 1, "time": "19:30", "place": "函館海鮮料理 海光房", "type": "餐廳", "status": "done", "people": "9 人", "bookingRef": "", "note": "" },
-    { "day": 2, "time": "19:30", "place": "壽喜燒 阿佐利本店", "type": "餐廳", "status": "done", "people": "9 人", "bookingRef": "", "note": "黑毛和牛壽喜燒" },
-    { "day": 3, "time": "晚上", "place": "Shoan Kogetsu", "type": "餐廳", "status": "todo", "people": "", "bookingRef": "", "note": "祥庵 壽司。此餐廳的網上預約可能只到 2027/01/25（一）12:30 前，要提早訂" },
-    { "day": 4, "time": "晚上", "place": "Gilligan's Island", "type": "餐廳", "status": "todo", "people": "", "bookingRef": "", "note": "法式餐廳。此餐廳的網上預約可能只到 2027/01/25（一）12:30 前，要提早訂", "url": "https://www.windsor-hotels.co.jp/en/activity/" },
-    { "day": 6, "time": "晚上", "place": "冰雪之門", "type": "餐廳", "status": "todo", "people": "", "bookingRef": "", "note": "蟹座札幌 或 冰雪之門，二選一" },
-    { "day": 9, "time": "中午", "place": "小樽政壽司", "type": "餐廳", "status": "todo", "people": "", "bookingRef": "", "note": "" }
+    {
+      "day": 1,
+      "time": "19:30",
+      "place": "函館海鮮料理 海光房",
+      "type": "餐廳",
+      "status": "done",
+      "people": "9 人",
+      "bookingRef": "",
+      "note": ""
+    },
+    {
+      "day": 2,
+      "time": "19:30",
+      "place": "壽喜燒 阿佐利本店",
+      "type": "餐廳",
+      "status": "done",
+      "people": "9 人",
+      "bookingRef": "",
+      "note": "黑毛和牛壽喜燒"
+    },
+    {
+      "day": 3,
+      "time": "晚上",
+      "place": "Shoan Kogetsu",
+      "type": "餐廳",
+      "status": "todo",
+      "people": "",
+      "bookingRef": "",
+      "note": "祥庵 壽司。此餐廳的網上預約可能只到 2027/01/25（一）12:30 前，要提早訂"
+    },
+    {
+      "day": 4,
+      "time": "晚上",
+      "place": "Gilligan's Island",
+      "type": "餐廳",
+      "status": "todo",
+      "people": "",
+      "bookingRef": "",
+      "note": "法式餐廳。此餐廳的網上預約可能只到 2027/01/25（一）12:30 前，要提早訂",
+      "url": "https://www.windsor-hotels.co.jp/en/activity/"
+    },
+    {
+      "day": 6,
+      "time": "晚上",
+      "place": "冰雪之門",
+      "type": "餐廳",
+      "status": "todo",
+      "people": "",
+      "bookingRef": "",
+      "note": "蟹座札幌 或 冰雪之門，二選一"
+    },
+    {
+      "day": 9,
+      "time": "中午",
+      "place": "小樽政壽司",
+      "type": "餐廳",
+      "status": "todo",
+      "people": "",
+      "bookingRef": "",
+      "note": ""
+    }
   ],
-
   "charters": [
     {
-      "title": "包車 1",
-      "days": [],
-      "company": "",
+      "title": "包車 · 函館 → 洞爺湖",
+      "days": [
+        3
+      ],
+      "company": "Threads 包車",
+      "driver": "",
+      "phone": "",
+      "line": "",
+      "vehicle": "",
+      "seats": "",
+      "pickupTime": "07:30",
+      "pickupPlace": "函館",
+      "dropoffPlace": "洞爺湖",
+      "hours": "8 小時",
+      "price": "¥85,000",
+      "bookingRef": "",
+      "note": "李育豪在 Threads 找的包車",
+      "overtime": "¥5,000/時"
+    },
+    {
+      "title": "包車 · 洞爺湖 → 札幌",
+      "days": [
+        5
+      ],
+      "company": "Threads 包車",
       "driver": "",
       "phone": "",
       "line": "",
       "vehicle": "",
       "seats": "",
       "pickupTime": "",
-      "pickupPlace": "",
-      "dropoffPlace": "",
-      "hours": "",
-      "price": "",
+      "pickupPlace": "洞爺湖",
+      "dropoffPlace": "札幌",
+      "hours": "8 小時",
+      "price": "¥75,000",
       "bookingRef": "",
-      "note": ""
+      "note": "李育豪在 Threads 找的包車；接送時間待確認",
+      "overtime": "¥5,000/時"
     }
   ]
 }
