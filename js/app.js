@@ -371,7 +371,7 @@
     const filters = `<div class="ff2">${dates}<div class="ffrow"><div class="ffslots" data-row>${[["all", "全部"], ...tags.map((t) => [t, t])].map(([k, l]) => `<button class="${F.tag === k ? "on" : ""}" data-gf="tag:${k}">${esc(l)}</button>`).join("")}</div></div></div>`;
     const active = F.day || F.tag !== "all";
     const row = (o) => `<button class="mrow main grow" data-gift="${o.id}"><span class="ml g-${GTAG_CLS[o.tag] || "eat"}">${esc(o.tag || "現吃")}</span>
-      <span class="mt"><b>${esc(o.item)}</b><small>${esc(o.shop)}${o.note ? ` <em class="mn">${esc(o.note)}</em>` : ""}</small></span><i>›</i></button>`;
+      <span class="mt"><b>${esc(o.item)}</b><small>${esc(o.shop)}${o.note ? ` <em class="mn">${esc(o.note)}</em>` : ""}</small></span>${o.photo ? `<span class="gth" style="background-image:url('${esc(o.photo)}')"></span>` : "<i>›</i>"}</button>`;
     const days = [...new Set(list.map((o) => o.day))].sort((x, y) => x - y);
     const body = days.length ? days.map((dn) => {
       const l = list.filter((o) => o.day === dn), d = dayOf(dn), g = gd(dn);
@@ -388,13 +388,13 @@
     if (!o) return "";
     const d = dayOf(o.day), q = o.shop + " " + (o.spot.includes(o.shop) ? "" : o.spot);
     const sib = giftItems().filter((x) => x.day === o.day && x.id !== o.id);
-    return `<div class="sph2 nophoto" data-ico="🍰"><button class="x" data-close aria-label="關閉">✕</button></div>
+    return `<div class="sph2${o.photo ? "" : " nophoto"}" ${o.photo ? `style="background-image:url('${esc(o.photo)}')"` : `data-ico="🍰"`}><button class="x" data-close aria-label="關閉">✕</button></div>
       <div class="sin"><span class="tag food">${esc(o.tag || "現吃")}</span>${o.note ? ` <span class="status st-todo">${esc(o.note)}</span>` : ""}
         <h3>${esc(o.item)}</h3><p><b>${esc(o.shop)}</b></p>${o.desc ? `<p class="blurb">${esc(o.desc)}</p>` : ""}
         <div class="facts"><div><small>日期</small><b>D${o.day} · ${d.date.slice(5)}</b></div><div><small>地點</small><b>${esc(o.spot)}</b></div></div>
         <a class="btn" href="${searchLink(q.trim())}" target="_blank" rel="noopener">在 Google 地圖開啟 ↗</a>
         <p class="gq">搜尋「${esc(q.trim())}」</p>
-        ${sib.length ? `<div class="sibs"><h4>同一天的其他甜點</h4>${sib.map((x) => `<button class="sib" data-gift="${x.id}"><span class="th nophoto"></span><span><b>${esc(x.item)}</b><small>${esc(x.shop)} · ${esc(x.spot)}</small></span><i>›</i></button>`).join("")}</div>` : ""}
+        ${sib.length ? `<div class="sibs"><h4>同一天的其他甜點</h4>${sib.map((x) => `<button class="sib" data-gift="${x.id}"><span class="th${x.photo ? "" : " nophoto"}" ${x.photo ? `style="background-image:url('${esc(x.photo)}')"` : ""}></span><span><b>${esc(x.item)}</b><small>${esc(x.shop)} · ${esc(x.spot)}</small></span><i>›</i></button>`).join("")}</div>` : ""}
       </div>`;
   }
 
