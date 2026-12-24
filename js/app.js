@@ -1,5 +1,5 @@
 // 旅圖 · J 版（唯讀）
-// 行程：js/data.js　備忘錄：data/memo.json　每日餐食與備案：data/meals.json
+// 行程：js/data.js　備忘錄：data/memo.json　每日餐食與備案：data/meals.json　伴手禮・甜點：data/gifts.json
 (function () {
   "use strict";
 
@@ -13,8 +13,8 @@
   const app = $("app"), stage = $("stage"), sheet = $("sheet"), panel = $("panel");
 
   const S = { demo: "", day: 1, mode: "photo", sub: "cards", food: false, idx: 0, list: [], map: null, timer: null,
-    memoTab: "packing", cat: "flight", lastSub: "cards", allView: "list", jump: 0, mf: { slot: "all", role: "all", day: 0 } };
-  let MEMO = null, MEALS = null, loadError = "";
+    memoTab: "packing", cat: "flight", lastSub: "cards", allView: "list", jump: 0, mf: { slot: "all", role: "all", day: 0 }, gf: { day: 0, tag: "all" } };
+  let MEMO = null, MEALS = null, GIFTS = null, loadError = "";
 
   // ---------- helpers ----------
   function esc(v) {
@@ -154,6 +154,8 @@
     const memoBtn = (cat) => `class="chip" data-mode="memo" data-tab="book" data-cat="${cat}" data-jump="${n}"`;
     if (md && (md.meals || []).length) out.push(`<button class="chip" data-mode="meals" data-day="${n}">🍽 今日 ${md.meals.length} 餐 · 看備案</button>`);
     else if (md && md.note) out.push(`<button class="chip" data-mode="meals" data-day="${n}">🍽 ${esc(md.note)}</button>`);
+    const gn = giftItems().filter((o) => o.day === n).length;
+    if (gn) out.push(`<button class="chip" data-mode="gift" data-day="${n}">🍰 ${gn} 樣甜點</button>`);
     out.push(h ? `<button ${memoBtn("stay")}>🛏 今晚 ${esc(h.name)}</button>` : `<span class="chip">✈ 返程日</span>`);
     if (rs.length) out.push(`<button ${memoBtn("res").replace('class="chip"', `class="chip${todo ? " warn" : ""}"`)}>📌 預約 ${rs.length - todo}/${rs.length}</button>`);
     cs.forEach((c) => out.push(`<button ${memoBtn("charter")}>🚐 ${esc(c.company || c.title || "包車")}${c.pickupTime ? ` · ${esc(c.pickupTime)} 接` : ""}</button>`));
@@ -258,6 +260,12 @@
       return `<div class="pad">${topfix(header("FOOD") + top)}${body}</div>`;
     },
 
+    gift() {
+      if (!GIFTS) return `<div class="pad">${header("SWEETS")}<div class="loaderr">${esc(loadError || "資料讀取中…")}</div></div>`;
+      const [top, body] = giftAtlas();
+      return `<div class="pad">${topfix(header("SWEETS") + top)}${body}</div>`;
+    },
+
     memo() {
       const items = memo("packing").reduce((n, g) => n + (g.items || []).length, 0);
       // 一排 tab：出發前必帶 + 機票、包車、住宿、預約、餐食
@@ -343,6 +351,51 @@
         }).join("")}</section>`;
     }).join("") : `<div class="empty"><b>🍽</b>${F.day && !has(F.day) ? `D${F.day} 還沒有排餐廳` : "沒有符合的餐廳"}<br/><button class="linkbtn" data-mf="reset">清除篩選</button></div>`;
     return [`${lead("FOOD ATLAS", "美食圖鑑", `${list.length} 間${active.length ? ` · 已篩選 <button class="fclear" data-mf="reset">清除</button>` : " · 點餐廳可開 Google 地圖"}`)}${filters}`, notes + body];
+  }
+
+  // ---------- 伴手禮・甜點：和美食圖鑑同一套雜誌菜單排版，按天 → 地點分區 ----------
+  const GTAG = ["現吃", "外帶", "內用", "限定"];
+  const GTAG_CLS = { "現吃": "eat", "外帶": "togo", "內用": "sit", "限定": "only" };
+  function giftItems() {
+    const out = [];
+    ((GIFTS && GIFTS.days) || []).forEach((d) => (d.spots || []).forEach((sp, si) => (sp.items || []).forEach((it, ii) => out.push(Object.assign({}, it, { id: `${d.day}-${si}-${ii}`, day: d.day, si, spot: sp.spot })))));
+    return out;
+  }
+  function giftAtlas() {
+    const all = giftItems(), F = S.gf, gd = (n) => ((GIFTS && GIFTS.days) || []).find((d) => d.day === n) || {};
+    const list = all.filter((o) => (!F.day || o.day === F.day) && (F.tag === "all" || o.tag === F.tag));
+    const has = (n) => all.some((o) => o.day === n);
+    const dates = `<div class="days fdays" data-row><button class="day all${F.day ? "" : " on"}" data-gf="day:0"><b>ALL</b><span>${all.length}樣</span></button>${TRIP.days.map((d) => `<button class="day${F.day === d.day ? " on" : ""}${has(d.day) ? "" : " off"}" data-gf="day:${d.day}">
+      <b>D${d.day}</b><span>${d.day === todayDay() ? "今天" : +d.date.slice(5, 7) + "/" + +d.date.slice(8)}</span></button>`).join("")}</div>`;
+    const tags = GTAG.filter((t) => all.some((o) => o.tag === t));
+    const filters = `<div class="ff2">${dates}<div class="ffrow"><div class="ffslots" data-row>${[["all", "全部"], ...tags.map((t) => [t, t])].map(([k, l]) => `<button class="${F.tag === k ? "on" : ""}" data-gf="tag:${k}">${esc(l)}</button>`).join("")}</div></div></div>`;
+    const active = F.day || F.tag !== "all";
+    const row = (o) => `<button class="mrow main grow" data-gift="${o.id}"><span class="ml g-${GTAG_CLS[o.tag] || "eat"}">${esc(o.tag || "現吃")}</span>
+      <span class="mt"><b>${esc(o.item)}</b><small>${esc(o.shop)}${o.note ? ` <em class="mn">${esc(o.note)}</em>` : ""}</small></span><i>›</i></button>`;
+    const days = [...new Set(list.map((o) => o.day))].sort((x, y) => x - y);
+    const body = days.length ? days.map((dn) => {
+      const l = list.filter((o) => o.day === dn), d = dayOf(dn), g = gd(dn);
+      const keys = [...new Set(l.map((o) => o.si))].sort((x, y) => x - y);
+      return `<section class="mday"><div class="mdh"><b>D${dn}</b><div><span class="kick">${d.date.slice(5).replace("/", ".")} ${WD_EN[d.weekday] || ""}</span><h3>${esc(g.label || d.title)}</h3></div><small>${l.length} 樣</small></div>
+        ${g.intro ? `<p class="gintro">${esc(g.intro)}</p>` : ""}
+        ${keys.map((si) => { const gg = l.filter((o) => o.si === si);
+          return `<div class="mslot"><div class="msh"><span class="mi">📍</span><b>${esc(gg[0].spot)}</b><small>${gg.length} 樣</small></div>${gg.map(row).join("")}</div>`; }).join("")}</section>`;
+    }).join("") : `<div class="empty"><b>🍰</b>${F.day && !has(F.day) ? `D${F.day} 沒有排甜點` : "沒有符合的項目"}<br/><button class="linkbtn" data-gf="reset">清除篩選</button></div>`;
+    return [`${lead("SWEETS & GIFTS", "伴手禮・甜點", `${list.length} 樣${active ? ` · 已篩選 <button class="fclear" data-gf="reset">清除</button>` : " · 點項目可開 Google 地圖"}`)}${filters}`, body];
+  }
+  function giftSheet(id) {
+    const o = giftItems().find((x) => x.id === id);
+    if (!o) return "";
+    const d = dayOf(o.day), q = o.shop + " " + (o.spot.includes(o.shop) ? "" : o.spot);
+    const sib = giftItems().filter((x) => x.day === o.day && x.id !== o.id);
+    return `<div class="sph2 nophoto" data-ico="🍰"><button class="x" data-close aria-label="關閉">✕</button></div>
+      <div class="sin"><span class="tag food">${esc(o.tag || "現吃")}</span>${o.note ? ` <span class="status st-todo">${esc(o.note)}</span>` : ""}
+        <h3>${esc(o.item)}</h3><p><b>${esc(o.shop)}</b></p>${o.desc ? `<p class="blurb">${esc(o.desc)}</p>` : ""}
+        <div class="facts"><div><small>日期</small><b>D${o.day} · ${d.date.slice(5)}</b></div><div><small>地點</small><b>${esc(o.spot)}</b></div></div>
+        <a class="btn" href="${searchLink(q.trim())}" target="_blank" rel="noopener">在 Google 地圖開啟 ↗</a>
+        <p class="gq">搜尋「${esc(q.trim())}」</p>
+        ${sib.length ? `<div class="sibs"><h4>同一天的其他甜點</h4>${sib.map((x) => `<button class="sib" data-gift="${x.id}"><span class="th nophoto"></span><span><b>${esc(x.item)}</b><small>${esc(x.shop)} · ${esc(x.spot)}</small></span><i>›</i></button>`).join("")}</div>` : ""}
+      </div>`;
   }
 
   function foodSheet(id) {
@@ -639,6 +692,15 @@
 
     const dm = e.target.closest("[data-demo]");
     if (dm) { location.hash = dm.dataset.demo ? "demo=" + dm.dataset.demo : "demo"; return; }
+    const gi = e.target.closest("[data-gift]");
+    if (gi) { openPanel(giftSheet(gi.dataset.gift)); return; }
+    const gf = e.target.closest("[data-gf]");
+    if (gf) {
+      const [k, v] = gf.dataset.gf.split(":");
+      if (k === "reset") S.gf = { day: 0, tag: "all" };
+      else S.gf[k] = k === "day" ? +v : S.gf[k] === v ? "all" : v;
+      render(true); return;
+    }
     const fo = e.target.closest("[data-food]");
     if (fo) { openPanel(foodSheet(fo.dataset.food)); return; }
     const op = e.target.closest("[data-open]");
@@ -667,6 +729,7 @@
     if (d.cat) { S.cat = d.cat; S.memoTab = "book"; }
     if (d.jump) S.jump = +d.jump;
     if (d.mode === "meals" && d.day) S.mf = { slot: "all", role: "all", day: +d.day };
+    if (d.mode === "gift" && d.day) S.gf = { day: +d.day, tag: "all" };
     if (d.cat && !d.mode && !d.tab) { render(); return; }
     if (d.sub && d.day) { S.sub = d.sub; if (d.sub !== "overview") S.lastSub = d.sub; }
     if (d.day) { S.day = +d.day; S.idx = 0; }
@@ -727,10 +790,11 @@
 
   render();
   const getJSON = (url) => fetch(url, { cache: "no-store" }).then((r) => { if (!r.ok) throw new Error(`${url} HTTP ${r.status}`); return r.json(); });
-  Promise.allSettled([getJSON("data/memo.json"), getJSON("data/meals.json")]).then(([m, f]) => {
+  Promise.allSettled([getJSON("data/memo.json"), getJSON("data/meals.json"), getJSON("data/gifts.json")]).then(([m, f, g]) => {
     if (m.status === "fulfilled") MEMO = m.value;
     if (f.status === "fulfilled") { MEALS = f.value; OPTS = null; }
-    const bad = [m, f].filter((x) => x.status === "rejected").map((x) => x.reason.message);
+    if (g.status === "fulfilled") GIFTS = g.value;
+    const bad = [m, f, g].filter((x) => x.status === "rejected").map((x) => x.reason.message);
     if (bad.length) loadError = `資料讀取失敗：${bad.join("；")}。請確認 JSON 格式正確，並用本機伺服器開啟頁面。`;
     if (S.mode !== "story") render(true);
   });

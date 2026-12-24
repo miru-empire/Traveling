@@ -1023,3 +1023,11 @@ button.resv { display: block; width: 100%; text-align: left; }
 .dcap { padding-bottom: 16px; }
 .dz { padding-bottom: 40px; }
 .dz i { width: 34px; height: 34px; font-size: 24px; }
+
+/* 伴手禮・甜點：沿用美食菜單排版，左側標籤改成 現吃／外帶／內用／限定 */
+.ml.g-eat { background: var(--ink); color: #fff; }
+.ml.g-togo { background: #fff1e6; color: #c2560c; }
+.ml.g-sit { box-shadow: inset 0 0 0 1.5px var(--ink); color: var(--ink); }
+.ml.g-only { background: var(--accent); color: #fff; }
+.mrow.grow .mt b { font-size: 16.5px; }
+.gintro { margin: 10px 0 0; padding: 9px 12px; border-radius: 12px; background: #fff6ec; color: #8a4a12; font-size: 13px; font-weight: 700; line-height: 1.5; }

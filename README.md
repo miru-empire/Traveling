@@ -6,11 +6,12 @@
 - 地圖：當日路線與站點
 - 只看美食：篩出每天的餐廳
 - 美食圖鑑：10 天所有餐廳（雜誌菜單式，首選黑標大字、備案小字），依日期、時段、首選篩選，點餐廳可開 Google 地圖（`data/meals.json`）
+- 伴手禮・甜點：每天順路可吃可買的甜點，和美食圖鑑同樣排版，標 現吃／外帶／內用／限定，依日期、類型篩選（`data/gifts.json`）
 - Trip Notes：預設開「出發前必帶」，同一排還有機票、包車、住宿（含住宿時間軸）、預約
 
 ## 開啟方式
 
-備忘錄和餐食是用 `fetch` 讀 `data/memo.json`、`data/meals.json`，所以要用本機伺服器開，不能直接雙擊 `index.html`：
+備忘錄和餐食是用 `fetch` 讀 `data/memo.json`、`data/meals.json`、`data/gifts.json`，所以要用本機伺服器開，不能直接雙擊 `index.html`：
 
 ```powershell
 python -m http.server 8080
